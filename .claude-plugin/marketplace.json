@@ -1,0 +1,15 @@
+{
+  "name": "methode",
+  "owner": { "name": "sebchevallier" },
+  "metadata": {
+    "description": "La méthode du Terrier pour Claude Code : specs prouvées, voie courte, règles contrôlées, vérificateur, hooks."
+  },
+  "plugins": [
+    {
+      "name": "methode",
+      "source": "./plugins/methode",
+      "description": "Specs à critères prouvés (npm run prove), voie courte des correctifs, règles contrôlées, agent vérificateur, hooks de mise en forme et de garde.",
+      "version": "0.1.0"
+    }
+  ]
+}

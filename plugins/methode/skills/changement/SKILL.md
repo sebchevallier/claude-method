@@ -1,0 +1,64 @@
+---
+name: changement
+description: La méthode d'un changement qui demande un choix, touche un contrat, un schéma ou plusieurs familles : spec à critères AC prouvés par une commande, plan en tranches, prove, vérificateur. À lire avant d'écrire une spec, de coder un changement non trivial ou de déclarer qu'il est fini.
+---
+
+# Un changement, de l'issue à la fusion
+
+Un changement qui demande un choix, touche un contrat, un schéma ou plusieurs familles a son dossier
+`docs/changes/<AAAA-MM-JJ>-<sujet>/`, avec `spec.md` et `plan.md`. Un petit correctif sans choix nouveau suit la
+**voie courte** (compétence `voie-courte`).
+
+## La spec
+
+En tête :
+
+```markdown
+---
+status: draft
+issue: 123
+---
+```
+
+Puis : Contexte (avec les preuves dans le code, `fichier:ligne`), Ce qui change pour les gens, Critères
+d'acceptation, Hors périmètre, Décisions à prendre, Risques.
+
+Un critère tient sur **une ligne**, sa preuve sur la suivante :
+
+```markdown
+- **AC-1** — Résultat observable, au présent.
+  Preuve : `npx vitest run src/x.test.ts -t "nom du test" 2>&1 | grep -qE 'Tests +[1-9][0-9]* passed'`
+```
+
+- La preuve est une commande **déterministe, hors ligne**, qui rend 0 quand le critère tient ; jamais un
+  déploiement ni un envoi.
+- Le `grep` : Vitest rend 0 quand `-t` ne trouve aucun test ; sans lui, la preuve d'un test pas encore écrit
+  passerait.
+- Un critère de résultat **échoue avant** le changement : son test s'écrit d'abord, rouge. Un critère de
+  non-régression le dit et passe avant comme après.
+- L'IA est simulée dans les tests : on prouve ce que le code envoie, garantit et fait de la réponse, jamais le
+  jugement du modèle.
+
+## Les statuts
+
+| Statut      | Quand                                                                                     |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| `draft`     | écrite, pas encore relue par le propriétaire                                              |
+| `validated` | le propriétaire a dit oui ; les critères ne changent plus (les réviser : retour à draft) |
+| `delivered` | toutes les preuves passent sur la branche à jour de `main` ; fusionné                    |
+
+## Le parcours
+
+1. L'issue, puis la spec et le plan en `draft`. **On ne code pas** avant `validated`.
+2. Une tranche = un commit relisible seul, tests verts : le test du critère d'abord, puis le code.
+3. `node ${CLAUDE_PLUGIN_ROOT}/scripts/prove.mjs <dossier>` (ou `npm run prove -- <dossier>` si le dépôt l'a) :
+   le tableau des critères ; tous tiennent avant de livrer.
+4. Les contrôles du dépôt, la pull request, puis l'agent **verificateur** sur la branche : il relit contre la
+   spec et les règles et rend `verdict: ok` ou `refus`.
+5. La fusion, à la demande du propriétaire seulement ; la spec passe `delivered`.
+
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/prove.mjs --check` refuse une spec sans statut connu, sans issue ou avec un
+critère sans preuve : à brancher dans les contrôles du dépôt.
+
+Une décision durable prise dans une spec va aussi dans `docs/adr/` et, si elle se contrôle, dans
+`docs/rules/` (compétence `regles`).
