@@ -11,6 +11,7 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
 | Agent `verificateur` | Relit une branche contre sa spec et les règles, sans le raisonnement de qui a codé ; `verdict: ok` ou `refus` |
 | `scripts/prove.mjs` | `<dossier>` : joue les preuves d'une spec ; `--check` : refuse une spec mal formée |
 | Hook de garde | Refuse `git push` sur `main`, en force, et `gh workflow run` / `gh run rerun` ; si le dépôt déclare sa livraison dans `.claude/methode.json` (`{ "deliver": "npm run deliver" }`), refuse tout `git push` direct |
+| Hook d’état | À la fin de chaque réponse, une ligne : la branche, ce qui n’est pas enregistré, ce qui n’est pas envoyé |
 | Hook de mise en forme | Met en forme chaque fichier modifié avec le formateur du dépôt (biome, sinon prettier) |
 
 ## Installer

@@ -8,7 +8,7 @@ description: La voie courte d'un petit correctif (moins de 200 lignes, sans choi
 Un correctif de **moins de 200 lignes**, **sans choix nouveau** (pas de contrat, de schéma ni de décision
 touchés), n'a pas de spec. Sinon : compétence `changement`.
 
-1. Une issue (une demande = une issue).
+1. Une issue (une demande = une issue), puis une branche `claude/<issue>-<sujet>` depuis `main` à jour ; la session dit sa branche et sa pull request.
 2. **Un test qui échoue avant** : il montre le défaut, rouge.
 3. La correction, qui le rend vert ; rien d'autre dans le même commit.
 4. La mise en forme et les corrections automatiques du dépôt (`npm run fix` s'il existe).

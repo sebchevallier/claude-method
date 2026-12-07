@@ -49,6 +49,10 @@ Un critère tient sur **une ligne**, sa preuve sur la suivante :
 
 **Une spec `delivered` ne se réécrit pas** : ce qui la change (même demandé par le propriétaire) a sa propre spec, qui dit quels critères elle remplace ; dans l'ancienne, ces critères deviennent une ligne « remplacé par … » sans preuve.
 
+## La branche
+
+Une tâche = une branche **`claude/<numéro de l'issue>-<sujet>`** (jamais un nom tiré au hasard), créée depuis `main` à jour ; la pull request en brouillon dès le premier envoi. La session **dit sa branche et sa pull request** dès qu'elle les a, et dans chaque compte rendu. Un nom reçu tout fait (session sur le web) se renomme avant le premier envoi : `git branch -m claude/<issue>-<sujet>`.
+
 ## Le parcours
 
 1. L'issue, puis la spec et le plan en `draft`. **On ne code pas** avant `validated`.

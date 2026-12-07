@@ -1,5 +1,5 @@
 {
-  "description": "Garde (refuse de pousser sur main, en force, de relancer une publication) et mise en forme de chaque fichier modifié.",
+  "description": "Garde (main, force, relances, git push hors livraison), mise en forme de chaque fichier modifié, et la branche en cours à la fin de chaque réponse.",
   "hooks": {
     "PreToolUse": [
       {
@@ -21,6 +21,17 @@
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/format.mjs\"",
             "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/etat.mjs\"",
+            "timeout": 10
           }
         ]
       }
