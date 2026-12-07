@@ -8,7 +8,7 @@ import { routingText } from './routing.mjs';
 
 test('routing : la session reçoit les trois voies, la règle de la compétence et celle du oui', () => {
   const t = routingText();
-  for (const s of ['charger sa compétence', 'Avant toute modification', 'method:prototype', 'method:change', 'method:fix', 'claude/<issue>-<sujet>', 'Je passe la spec en validated ?'])
+  for (const s of ['charger sa compétence', 'Avant toute modification', 'method:prototype', 'method:change', 'method:fix', 'claude/<issue>-<sujet>', 'Je passe la spec en validated ?', 'plusieurs demandes', 'Un défaut vu en passant', 'Le ménage git', '--delete-branch'])
     assert.ok(t.includes(s), s);
 });
 

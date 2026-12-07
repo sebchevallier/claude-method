@@ -14,7 +14,8 @@ export function routingText(settings = {}) {
     `- prototype (compétence \`method:prototype\`) : ce qu'on voit change, ou le choix n'est pas fait. Les écrans dans la vraie application, métier simulé, montrés au propriétaire${show}${live}${show || live ? ')' : ''} ; rien de plus avant son « oui ».`,
     "- change (compétence `method:change`) : un choix, un contrat, un schéma, plusieurs familles. Issue, spec et plan en draft ; pas de code avant `validated`.",
     '- fix (compétence `method:fix`) : moins de 200 lignes, sans choix nouveau. Issue, test rouge d’abord, correction.',
-    `Une tâche = une issue et sa branche \`claude/<issue>-<sujet>\`. Une phrase d'élan (« on y va ») n'est pas un « oui » : demander « Je passe la spec en validated ? ».${deliver} La garde du plugin refuse un commit qui sort de la voie.`,
+    `Une tâche qui enregistre du code = une issue et sa branche \`claude/<issue>-<sujet>\` ; une session peut traiter plusieurs demandes, et une question ou une remarque n'ouvre pas d'issue. Une phrase d'élan (« on y va ») n'est pas un « oui » : demander « Je passe la spec en validated ? ».${deliver} La garde du plugin refuse un commit qui sort de la voie.`,
+    "Autonomie : le propriétaire n'est pas là tout le temps. Ce qui est réversible et interne au dépôt se tranche seul et se dit après coup. Un défaut vu en passant (sur une autre branche, un autre sujet) se traite : sa propre issue, sa branche depuis `main`, la voie fix, sans attendre. Le ménage git est fait par le plugin au démarrage ; une pull request se fusionne avec `--delete-branch`. Restent au propriétaire : le « oui » d'un prototype ou d'une spec, la fusion, l'essai, la prod, une dépense.",
   ].join('\n');
 }
 
