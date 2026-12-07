@@ -47,8 +47,8 @@ Dans `.claude/method.json` :
    ni métier, ni livraison, ni spec validée.
 6. **Le « oui »** au prototype se demande en clair : « Je passe le prototype en spec ? ». Alors le dossier passe en
    `draft` (compétence `change`) : la spec cite le prototype, met un critère par point visible, et le reste suit
-   la voie `change` (spec validée, puis le métier, ses tests, la livraison, le vérificateur), dans une nouvelle
-   session : après le « oui », `/clear`, et la suite part du dossier du changement.
+   la voie `change` (spec validée, puis le métier, ses tests, la livraison, le vérificateur),
+   dans une nouvelle session : après le « oui », `/clear`, et la suite part du dossier du changement.
 
 ## Ce qui ne se fait pas
 
