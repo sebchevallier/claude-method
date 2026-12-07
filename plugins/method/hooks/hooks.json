@@ -1,9 +1,12 @@
 {
-  "description": "Les voies au démarrage, la garde (envoi et enregistrement), la mise en forme de chaque fichier modifié, et la branche en cours à la fin de chaque réponse.",
+  "description": "Les voies et le ménage git au démarrage, la garde (envoi et enregistrement), la mise en forme de chaque fichier modifié, et la branche en cours à la fin de chaque réponse.",
   "hooks": {
     "SessionStart": [
       {
-        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/routing.mjs\"", "timeout": 10 }]
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/routing.mjs\"", "timeout": 10 },
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/clean.mjs\"", "timeout": 40 }
+        ]
       }
     ],
     "PreToolUse": [

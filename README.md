@@ -12,6 +12,7 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
 | Agent `verifier` | Relit une branche contre sa spec et les règles, sans le raisonnement de qui a codé ; `verdict: ok` ou `refus` |
 | `scripts/prove.mjs` | `<dossier>` : joue les preuves d'une spec ; `--check` : refuse une spec mal formée |
 | Hook de démarrage (`routing.mjs`) | Au début de chaque session : les trois voies, charger la compétence avant d'agir, le « oui » qui se demande |
+| Hook de ménage (`clean.mjs`) | Au début de chaque session : les branches fusionnées (supprimées sur le serveur, sans rien de plus en local) et leur worktree propre partent, la session assise sur l'une d'elles repart de la branche par défaut, mise à jour sans fusion. Rien qui ne soit sur le serveur ne se perd. Cocher « Automatically delete head branches » sur le dépôt GitHub |
 | Hook de garde (`guard.mjs`) | L'envoi : refuse `git push` sur `main`, en force, `gh workflow run` / `gh run rerun`, et tout `git push` si le dépôt déclare sa livraison. L'enregistrement (`git commit`) : refuse du code hors d'une branche `claude/<issue>-<sujet>`, hors de `prototype.paths` pendant un prototype, avant le « oui » (spec en `draft`), et plus de 200 lignes sans dossier de changement |
 | Hook d'état (`status.mjs`) | À la fin de chaque réponse, une ligne : la branche, ce qui n'est pas enregistré, ce qui n'est pas envoyé |
 | Hook de mise en forme | Met en forme chaque fichier modifié avec le formateur du dépôt (biome, sinon prettier) |

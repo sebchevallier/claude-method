@@ -71,7 +71,7 @@ Une tâche = une branche **`claude/<numéro de l'issue>-<sujet>`** (jamais un no
    le tableau des critères ; tous tiennent avant de livrer.
 4. La livraison du dépôt (`.claude/method.json` la nomme, par exemple `npm run deliver` : contrôles, attestation, envoi ; jamais un `git push` à la main), la pull request, puis l'agent **verifier** sur la branche : il relit contre la
    spec et les règles et rend `verdict: ok` ou `refus`.
-5. La fusion, à la demande du propriétaire seulement ; la spec passe `delivered`.
+5. La fusion, à la demande du propriétaire seulement (`gh pr merge --squash --delete-branch`) ; la spec passe `delivered`. Le ménage git se fait seul au démarrage de la session suivante.
 
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/prove.mjs --check` refuse une spec sans statut connu, sans issue ou avec un
 critère sans preuve : à brancher dans les contrôles du dépôt.

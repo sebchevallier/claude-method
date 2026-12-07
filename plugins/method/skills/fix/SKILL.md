@@ -9,12 +9,14 @@ Un correctif de **moins de 200 lignes**, **sans choix nouveau** (pas de contrat,
 touchés), n'a pas de spec. Sinon : compétence `change` (ou `prototype` si ce qui se voit n'est pas encore décidé). La garde du plugin refuse,
 sur une branche sans dossier de changement, un commit qui la porterait au-delà de 200 lignes.
 
-1. Une issue (une demande = une issue), puis une branche `claude/<issue>-<sujet>` depuis `main` à jour ; la session dit sa branche et sa pull request.
+1. Une issue (celle de la tâche : une remarque ou une question n'en ouvre pas), puis une branche `claude/<issue>-<sujet>` depuis `main` à jour ; la session dit sa branche et sa pull request.
 2. **Un test qui échoue avant** : il montre le défaut, rouge.
 3. La correction, qui le rend vert ; rien d'autre dans le même commit.
 4. La mise en forme et les corrections automatiques du dépôt (`npm run fix` s'il existe).
 5. Tous les contrôles du dépôt (`npm run check`, ou sa livraison : `npm run deliver`).
-6. La pull request porte l'étiquette **fix** ; elle se fusionne à la demande du propriétaire.
+6. La pull request porte l'étiquette **fix** ; elle se fusionne à la demande du propriétaire (`gh pr merge --squash --delete-branch`). Le reste du ménage (branches fusionnées, worktrees, `main` à jour) se fait seul au démarrage de la session suivante.
+
+Un défaut vu en passant, pendant une autre tâche ou sur une autre branche, ne se contente pas d'être signalé : il prend cette voie, avec sa propre issue et sa branche depuis `main`, sans attendre le propriétaire ; la session le dit dans son compte rendu.
 
 Les petites retouches se groupent dans une seule pull request en brouillon.
 
