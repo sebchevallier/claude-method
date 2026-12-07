@@ -1,6 +1,6 @@
 {
   "name": "method",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "La méthode du Terrier : trois voies (prototype, change, fix), specs à critères prouvés, règles contrôlées, agent verifier, hooks de démarrage, de garde, de mise en forme et d'état.",
   "author": { "name": "sebchevallier" },
   "license": "MIT"

@@ -31,6 +31,23 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
 }
 ```
 
+## Ce que la garde ne voit pas
+
+La garde lit la commande et le dépôt, pas la conversation : elle ne sait pas qui a dit oui. Une session qui
+écrirait elle-même `status: validated` dans une spec passerait. Le « oui » reste celui du propriétaire, demandé
+en clair (« Je passe la spec en validated ? ») ; la documentation (`docs/`, `*.md`, `.gitignore`, `.claude/`,
+`.vscode/`, `.github/ISSUE_TEMPLATE/`, et ce que `docs` ajoute dans `.claude/method.json`) s'enregistre toujours.
+
+## Passer de methode à method
+
+Le dépôt s'appelait `claude-methode` et le plugin `methode` jusqu'à la 0.3.1. Dans l'ordre :
+
+1. Le dépôt est renommé en `claude-method` (fait le 07/12/2026 ; GitHub redirige l'ancienne adresse).
+2. Dans chaque dépôt qui charge le plugin, `.claude/settings.json` : la place de marché `method`
+   (`sebchevallier/claude-method`) et `"enabledPlugins": { "method@method": true }` ; renommer
+   `.claude/methode.json` en `.claude/method.json` (l'ancien nom est encore lu).
+3. Sur chaque poste : `/plugin marketplace update method` (ou retirer `methode` et ajouter `method`).
+
 ## Installer
 
 Dans Claude Code :

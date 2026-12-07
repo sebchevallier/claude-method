@@ -8,7 +8,7 @@
 // de l'outil sur l'entrée ; sort 2 avec la raison pour refuser, 0 sinon.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { isAbsolute, join, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { readSpec } from './changes-lib.mjs';
 
 /** Why a push or a publication is refused, or '' when it may run. `deliver`: the repository's delivery. */
@@ -40,26 +40,42 @@ export function glob(pattern) {
   return (path) => new RegExp(`^${re}$`).test(path);
 }
 
-/** Documentation: what may always be recorded, before any « oui ». */
-const isDoc = (f) => f.startsWith('docs/') || f.endsWith('.md');
+/** Documentation: what may always be recorded, before any « oui »; `extra`: what the repository adds. */
+export const DOCS = ['docs/**', '**/*.md', '.gitignore', '**/.gitignore', '.claude/**', '.vscode/**', '.github/ISSUE_TEMPLATE/**'];
+const isDocOf = (extra = []) => {
+  const tests = [...DOCS, ...extra].map(glob);
+  return (f) => tests.some((t) => t(f));
+};
+
+/** Lock files: written by the package manager, not counted in the fix's lines. */
+export const isLock = (f) =>
+  /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|Cargo\.lock|poetry\.lock|Gemfile\.lock|composer\.lock|go\.sum)$/.test(f);
 
 export const FIX_LIMIT = 200;
 
+/** The change that holds for an issue: the one not delivered yet, else the latest. */
+const changeOf = (specs, issue) => {
+  const mine = specs.filter((s) => s.issue === issue).sort((a, b) => b.dir.localeCompare(a.dir));
+  return mine.find((s) => s.status !== 'delivered') ?? mine[0];
+};
+
 /**
  * Why a commit is refused, or '' when it may be recorded.
- * `files`: what the commit records; `specs`: the repository's changes ({ status, issue, dir }); `lines`: what
- * the branch changes against main once this commit is in; `prototype`: the repository's interface paths.
+ * `files`: what the commit records; `specs`: the repository's changes ({ status, issue, dir }); `lines`: the
+ * code (neither documentation nor lock files) the branch changes against main once this commit is in;
+ * `prototype`: the repository's interface paths; `docs`: what the repository adds to the documentation.
  */
-export function commitRefusal({ branch, files, specs, lines, prototype = {} }) {
+export function commitRefusal({ branch, files, specs, lines, prototype = {}, docs = [] }) {
+  const isDoc = isDocOf(docs);
   const code = files.filter((f) => !isDoc(f));
   if (!code.length) return '';
   const issue = /^claude\/(\d+)-[a-z0-9][a-z0-9-]*$/.exec(branch)?.[1];
   if (!issue)
     return `Du code s'enregistre sur la branche de son issue, \`claude/<issue>-<sujet>\` (ici : \`${branch || 'détachée'}\`) : une issue, puis \`git branch -m claude/<issue>-<sujet>\`.`;
-  const spec = specs.find((s) => s.issue === issue);
+  const spec = changeOf(specs, issue);
   if (!spec)
     return lines > FIX_LIMIT
-      ? `La voie fix tient sous ${FIX_LIMIT} lignes (ici ${lines}) : passer par un prototype ou une spec (docs/changes/), validés par le propriétaire.`
+      ? `La voie fix tient sous ${FIX_LIMIT} lignes de code (ici ${lines}) : passer par un prototype ou une spec (docs/changes/), validés par le propriétaire.`
       : '';
   if (spec.status === 'prototype') {
     const allowed = (prototype.paths ?? []).map(glob);
@@ -93,37 +109,215 @@ export function specsOf(root) {
 
 const git = (cwd, ...args) => {
   const r = spawnSync('git', args, { cwd, encoding: 'utf8', timeout: 5000 });
-  return r.status === 0 ? r.stdout.trim() : null;
+  return r.status === 0 ? r.stdout.replace(/\n$/, '') : null;
 };
 
-/** The added and removed lines of a `git diff --numstat`. */
-const count = (numstat) =>
-  (numstat ?? '')
-    .split('\n')
+const list = (text) => (text ?? '').split('\n').filter(Boolean);
+
+/** A command without the bodies of its heredocs (`<<'EOF' … EOF`): text, not commands. */
+export function withoutHeredocs(command) {
+  const lines = command.split('\n');
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    out.push(lines[i]);
+    for (const m of lines[i].matchAll(/<<(-?)\s*(['"]?)([A-Za-z_][\w-]*)\2/g)) {
+      const tabs = m[1] === '-';
+      while (++i < lines.length && (tabs ? lines[i].replace(/^\t+/, '') : lines[i]) !== m[3]);
+      // The closing line of a heredoc inside `$(…)` may carry the rest of the command (`EOF\n)"`).
+    }
+  }
+  return out.join('\n');
+}
+
+/**
+ * A shell command as segments of words: quotes keep their content in one word (a quoted « git commit » is
+ * never a command), `&&`, `||`, `;`, `|` and new lines separate segments.
+ */
+export function segments(command) {
+  command = withoutHeredocs(command);
+  const out = [[]];
+  let word = null;
+  let quote = '';
+  const end = () => {
+    if (word !== null) out[out.length - 1].push(word);
+    word = null;
+  };
+  for (let i = 0; i < command.length; i++) {
+    const ch = command[i];
+    if (quote) {
+      if (ch === quote) quote = '';
+      else if (ch === '\\' && quote === '"' && i + 1 < command.length) word += command[++i];
+      else word += ch;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      word ??= '';
+    } else if (ch === '\\' && i + 1 < command.length) word = (word ?? '') + command[++i];
+    else if (/\s/.test(ch) && ch !== '\n') end();
+    else if (ch === '\n' || ch === ';' || ch === '|' || ch === '&') {
+      end();
+      if (ch === '&' && command[i + 1] !== '&') continue; // `cmd &`: the same segment, sent to the background
+      if (command[i + 1] === ch) i++;
+      out.push([]);
+    } else word = (word ?? '') + ch;
+  }
+  end();
+  return out.filter((s) => s.length);
+}
+
+/** The words of a segment without its redirections (`2>&1`, `> out`, `<<EOF`, `< in`). */
+export function withoutRedirections(words) {
+  const out = [];
+  for (let i = 0; i < words.length; i++) {
+    const m = /^\d*(<<-?|<<<|>>|<|>)(&\d+|&-)?(.*)$/.exec(words[i]);
+    if (!m) out.push(words[i]);
+    else if (!m[2] && !m[3]) i++; // `> out`: the target is the next word
+  }
+  return out;
+}
+
+/** Git's own options before its subcommand (`-C dir`, `-c k=v`, `--no-pager`…): the folder and the rest. */
+function gitCall(words, cwd) {
+  let i = 1;
+  let dir = cwd;
+  while (i < words.length && words[i].startsWith('-')) {
+    const w = words[i];
+    if (w === '-C') dir = resolve(dir, words[++i] ?? '.');
+    else if (w === '-c' || w === '--git-dir' || w === '--work-tree' || w === '--namespace') i++;
+    i++;
+  }
+  return { dir, sub: words[i] ?? '', args: words.slice(i + 1) };
+}
+
+/** Options of `git commit` that take a value. */
+const COMMIT_VALUED = new Set(['-m', '-F', '-C', '-c', '-t', '--message', '--file', '--reuse-message', '--reedit-message', '--template', '--author', '--date', '--fixup', '--squash', '--cleanup', '--trailer', '--pathspec-from-file']);
+const SHORT_VALUED = 'mFCct';
+
+/** What a `git commit` asks: every changed file (`-a`), the paths it names, a dry run. */
+function commitArgs(args) {
+  const out = { all: false, dryRun: false, include: false, paths: [] };
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--') {
+      out.paths.push(...args.slice(i + 1));
+      break;
+    }
+    if (a === '--all') out.all = true;
+    else if (a === '--dry-run') out.dryRun = true;
+    else if (a === '-i' || a === '--include') out.include = true;
+    else if (COMMIT_VALUED.has(a)) i++;
+    else if (a.startsWith('--')) continue;
+    else if (a.startsWith('-') && a.length > 1) {
+      for (const [k, letter] of [...a.slice(1)].entries()) {
+        if (letter === 'a') out.all = true;
+        if (letter === 'i') out.include = true;
+        if (SHORT_VALUED.includes(letter)) {
+          if (k === a.length - 2) i++; // `-am msg`: the value is the next word
+          break; // `-mmsg`: the rest is the value
+        }
+      }
+    } else out.paths.push(a);
+  }
+  return out;
+}
+
+/** Under a path given to git (a file, a folder, `.`): relative to the repository's root. */
+const under = (root, cwd, path) => {
+  const r = relative(root, resolve(cwd, path)).split(sep).join('/');
+  return (f) => r === '' || f === r || f.startsWith(`${r}/`);
+};
+
+/** The files git shows as changed (`git status`): tracked changes, and the untracked ones apart. */
+function changedOf(root) {
+  const tracked = [];
+  const untracked = [];
+  for (const line of list(git(root, 'status', '--porcelain', '-uall', '--no-renames'))) {
+    const f = line.slice(3);
+    (line.startsWith('??') ? untracked : tracked).push(f);
+  }
+  return { tracked, untracked };
+}
+
+/** Lines changed in a file not committed yet (tracked: against HEAD; untracked: all its lines). */
+function pendingLines(root, f, untracked) {
+  if (untracked) {
+    try {
+      return readFileSync(join(root, f), 'utf8').split('\n').filter((l, i, all) => l || i < all.length - 1).length;
+    } catch {
+      return 0;
+    }
+  }
+  return count(git(root, 'diff', '--numstat', 'HEAD', '--', f));
+}
+
+/** The added and removed lines of a `git diff --numstat`, for the files `keep` accepts. */
+const count = (numstat, keep = () => true) =>
+  list(numstat)
     .map((l) => l.split('\t'))
+    .filter(([, , f]) => keep(f))
     .reduce((n, [a, d]) => n + (Number(a) || 0) + (Number(d) || 0), 0);
 
-const lines = (text) => (text ?? '').split('\n').filter(Boolean);
-
-/** What a `git commit` command would record, read in its repository; null for any other command. */
-export function commitOf(command, cwd) {
-  const c = ` ${command.replace(/\s+/g, ' ')} `;
-  const m = / git(?: -C (\S+))? commit\b(.*)/.exec(c);
-  if (!m) return null;
-  const where = m[1] ? (isAbsolute(m[1]) ? m[1] : resolve(cwd, m[1])) : cwd;
-  const root = git(where, 'rev-parse', '--show-toplevel');
-  if (!root) return null;
-  const options = (m[2] ?? '').split(/ (-m|-F|--message|--file)\b/)[0];
-  const all = / (-a|--all|-[A-Za-z]*a[A-Za-z]*)\b/.test(options);
-  const files = new Set(lines(git(root, 'diff', '--cached', '--name-only')));
-  if (all) for (const f of lines(git(root, 'diff', '--name-only'))) files.add(f);
-  const base = git(root, 'merge-base', 'HEAD', 'origin/main') ?? git(root, 'merge-base', 'HEAD', 'main');
-  const changed =
-    (base ? count(git(root, 'diff', '--numstat', base, 'HEAD')) : 0) +
-    count(git(root, 'diff', '--cached', '--numstat')) +
-    (all ? count(git(root, 'diff', '--numstat')) : 0);
-  return { root, branch: git(root, 'rev-parse', '--abbrev-ref', 'HEAD') ?? '', files: [...files], lines: changed };
+/**
+ * Every commit a shell command would make, read in its repository: its branch, the files it records (a
+ * `git add` / `git rm` earlier in the same command counts), and the code lines the branch would then change
+ * against main. `docs`: the repository's own documentation globs, read from its settings.
+ */
+export function commitsOf(command, cwd) {
+  const out = [];
+  let here = cwd;
+  const staged = new Map(); // repository root → paths added earlier in the command (null: everything)
+  for (let words of segments(command)) {
+    words = withoutRedirections(words);
+    while (/^\w+=/.test(words[0] ?? '')) words = words.slice(1);
+    if (words[0] === 'direnv' && words[1] === 'exec') words = words.slice(3);
+    if (words[0] === 'cd') {
+      here = resolve(here, words[1] ?? process.env.HOME ?? '.');
+      continue;
+    }
+    if (words[0] !== 'git') continue;
+    const { dir, sub, args } = gitCall(words, here);
+    const root = git(dir, 'rev-parse', '--show-toplevel');
+    if (!root) continue;
+    if (sub === 'add' || sub === 'rm' || sub === 'stage') {
+      const opts = args.filter((a) => a.startsWith('-'));
+      const paths = args.filter((a) => !a.startsWith('-'));
+      const everything = opts.some((o) => ['-A', '--all', '-u', '--update'].includes(o)) || paths.some((p) => p === ':/');
+      const before = staged.get(root);
+      if (everything || before === null) staged.set(root, null);
+      else staged.set(root, [...(before ?? []), ...paths.map((p) => under(root, dir, p))]);
+      continue;
+    }
+    if (sub !== 'commit') continue;
+    const c = commitArgs(args);
+    if (c.dryRun) continue;
+    const { tracked, untracked } = changedOf(root);
+    const added = staged.get(root);
+    const files = new Set(list(git(root, 'diff', '--cached', '--name-only', '--no-renames')));
+    if (added === null) for (const f of [...tracked, ...untracked]) files.add(f);
+    else if (added) for (const f of [...tracked, ...untracked]) if (added.some((t) => t(f))) files.add(f);
+    if (c.all) for (const f of tracked) files.add(f);
+    let recorded = [...files];
+    if (c.paths.length) {
+      const named = c.paths.map((p) => under(root, dir, p));
+      const pathsFiles = tracked.filter((f) => named.some((t) => t(f)));
+      recorded = c.include ? [...new Set([...recorded, ...pathsFiles])] : pathsFiles;
+    }
+    const isDoc = isDocOf(settingsOf(root).docs);
+    const isCode = (f) => !isDoc(f) && !isLock(f);
+    const base = git(root, 'merge-base', 'HEAD', 'origin/main') ?? git(root, 'merge-base', 'HEAD', 'main');
+    const committed = base ? count(git(root, 'diff', '--numstat', '--no-renames', base, 'HEAD'), isCode) : 0;
+    const pending = recorded.filter(isCode).reduce((n, f) => n + pendingLines(root, f, untracked.includes(f)), 0);
+    out.push({
+      root,
+      branch: git(root, 'rev-parse', '--abbrev-ref', 'HEAD') ?? '',
+      files: recorded,
+      lines: committed + pending,
+    });
+  }
+  return out;
 }
+
+/** The first commit a shell command would make, or null (kept for its callers). */
+export const commitOf = (command, cwd) => commitsOf(command, cwd)[0] ?? null;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   let input = {};
@@ -135,10 +329,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const command = input.tool_input?.command ?? '';
   const cwd = input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   let why = refusal(command, settingsOf(git(cwd, 'rev-parse', '--show-toplevel') ?? cwd));
-  if (!why) {
-    const commit = commitOf(command, cwd);
-    if (commit)
-      why = commitRefusal({ ...commit, specs: specsOf(commit.root), prototype: settingsOf(commit.root).prototype });
+  for (const commit of why ? [] : commitsOf(command, cwd)) {
+    const { prototype, docs } = settingsOf(commit.root);
+    why = commitRefusal({ ...commit, specs: specsOf(commit.root), prototype, docs });
+    if (why) break;
   }
   if (why) {
     process.stderr.write(`Refusé par le plugin method : ${why}\n`);
