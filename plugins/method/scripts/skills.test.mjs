@@ -32,3 +32,15 @@ test('le oui se demande : la voie change exige la question en clair, une phrase 
   assert.ok(s.includes('« on y va »'));
   assert.ok(s.includes('`prototype`'));
 });
+
+test('la sobriété : le vérificateur léger, une fois, sans rejouer ; le prototype ne montre que ce qu’il touche', () => {
+  const v = readFileSync(join(root, 'agents/verifier.md'), 'utf8');
+  assert.equal(head(v).model, 'sonnet');
+  for (const part of ['tableau de `prove`', 'ne le rejoue pas', 'sans contrôle', 'contournements', 'fichier de verrouillage'])
+    assert.ok(v.includes(part), part);
+  const c = skill('change');
+  for (const part of ['une seule fois', 'tableau de `prove`', 'nouvelle session']) assert.ok(c.includes(part), part);
+  assert.ok(skill('fix').includes('Pas de vérificateur'));
+  const p = skill('prototype');
+  for (const part of ['--place', 'écrans touchés', 'nouvelle session']) assert.ok(p.includes(part), part);
+});

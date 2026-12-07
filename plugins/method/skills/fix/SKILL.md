@@ -18,6 +18,9 @@ sur une branche sans dossier de changement, un commit qui la porterait au-delà 
 
 Un défaut vu en passant, pendant une autre tâche ou sur une autre branche, ne se contente pas d'être signalé : il prend cette voie, avec sa propre issue et sa branche depuis `main`, sans attendre le propriétaire ; la session le dit dans son compte rendu.
 
+Pas de vérificateur ni de spec : pour un petit correctif, le circuit complet coûte un ordre de grandeur de plus
+sans rien prouver de plus que le test et les contrôles.
+
 Les petites retouches se groupent dans une seule pull request en brouillon.
 
 Si la correction grossit, touche un contrat ou demande de trancher : arrêter, et passer par une spec (ou un prototype).

@@ -38,14 +38,17 @@ Dans `.claude/method.json` :
    un composant nouveau va dans le design system, pas dans l'écran.
 3. **Coder les écrans** sur le métier simulé : de quoi les nourrir dans les données de démonstration, les gestes
    à vide. Rien hors de `paths`. Les parcours touchés ont leurs étapes dans le board du dépôt.
-4. **Montrer** : `show` pour l'avant / après des écrans touchés, `live` pour toucher. Envoyer au propriétaire les
+4. **Montrer** : `show` pour l'avant / après des écrans touchés seulement (`--place <lieu>` : un lieu à la
+   fois, pas tout le board), `live` pour toucher. Peu de captures : celles qui portent une décision, pas une
+   planche de plus à chaque retouche ; la session ne relit pas elle-même chaque image. Envoyer au propriétaire les
    captures et, à côté, la **liste des décisions** que la session aurait autrement prises seule : chacune en une
    ligne, avec la recommandation.
 5. **S'arrêter.** Le propriétaire tranche écran par écran ; on reprend, on remontre. Rien d'autre ne se fait :
    ni métier, ni livraison, ni spec validée.
 6. **Le « oui »** au prototype se demande en clair : « Je passe le prototype en spec ? ». Alors le dossier passe en
    `draft` (compétence `change`) : la spec cite le prototype, met un critère par point visible, et le reste suit
-   la voie `change` (spec validée, puis le métier, ses tests, la livraison, le vérificateur).
+   la voie `change` (spec validée, puis le métier, ses tests, la livraison, le vérificateur), dans une nouvelle
+   session : après le « oui », `/clear`, et la suite part du dossier du changement.
 
 ## Ce qui ne se fait pas
 
