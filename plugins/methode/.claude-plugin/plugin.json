@@ -1,6 +1,6 @@
 {
   "name": "methode",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "La méthode du Terrier : specs à critères prouvés, voie courte des correctifs, règles contrôlées, agent vérificateur, hooks de mise en forme et de garde.",
   "author": { "name": "sebchevallier" },
   "license": "MIT"

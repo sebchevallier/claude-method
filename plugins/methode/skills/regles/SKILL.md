@@ -1,6 +1,6 @@
 ---
 name: regles
-description: Le savoir en règles contrôlées : une règle par phrase dans docs/rules/<sujet>.yaml, avec son pourquoi et au moins un contrôle qui la fait tenir (lint, test, étape de contrôle, CI), ou une date de transition. À lire avant d'écrire ou de changer une règle ou une décision.
+description: Le savoir en règles contrôlées : une règle par phrase dans un fichier YAML par sujet sous docs/rules, avec son pourquoi et au moins un contrôle qui la fait tenir (lint, test, étape de contrôle, CI), ou une date de transition. À lire avant d'écrire ou de changer une règle ou une décision.
 ---
 
 # Les règles contrôlées
