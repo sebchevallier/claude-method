@@ -9,7 +9,7 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
 | Compétence `change` | Spec à critères `AC-n` prouvés par une commande, plan en tranches, statuts `prototype` → `draft` → `validated` → `delivered` ; le « oui » se demande en clair |
 | Compétence `fix` | Le petit correctif : issue, test rouge d'abord, correction, contrôles, étiquette `fix` |
 | Compétence `rules` | Le savoir en règles `docs/rules/*.yaml`, chacune avec un contrôle qui la fait tenir |
-| Agent `verifier` | Relit une branche contre sa spec et les règles, sans le raisonnement de qui a codé ; `verdict: ok` ou `refus` |
+| Agent `verifier` | Relit une branche contre sa spec et les règles, sans le raisonnement de qui a codé ; sur un modèle léger, une seule fois, sans rejouer les preuves ; `verdict: ok` ou `refus` |
 | `scripts/prove.mjs` | `<dossier>` : joue les preuves d'une spec ; `--check` : refuse une spec mal formée |
 | Hook de démarrage (`routing.mjs`) | Au début de chaque session : les trois voies, charger la compétence avant d'agir, le « oui » qui se demande |
 | Hook de ménage (`clean.mjs`) | Au début de chaque session : les branches fusionnées (supprimées sur le serveur, sans rien de plus en local) et leur worktree propre partent, la session assise sur l'une d'elles repart de la branche par défaut, mise à jour sans fusion. Rien qui ne soit sur le serveur ne se perd. Cocher « Automatically delete head branches » sur le dépôt GitHub |

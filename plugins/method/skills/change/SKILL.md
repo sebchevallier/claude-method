@@ -60,17 +60,24 @@ Une tâche = une branche **`claude/<numéro de l'issue>-<sujet>`** (jamais un no
 
 ## Le parcours
 
+**Une session par tâche.** Le prototype a sa session ; après son « oui », `/clear`, et la spec et le code se
+font dans une nouvelle session qui part du dossier du changement (tout y est). Après la fusion, `/clear` avant
+la tâche suivante : un contexte qui enchaîne les sujets se relit en entier à chaque appel.
+
 1. L'issue, puis la spec et le plan en `draft`. **On ne code pas** avant `validated` : la garde du plugin refuse un
    commit de code quand la spec de la branche est en `draft`.
 
    **Le oui se demande en clair.** Une phrase d'élan (« on y va », « on fait la cible ») ou un accord sur autre
    chose n'est pas un « oui » à la spec. La session montre la spec et demande : « Je passe la spec en validated ? ».
    Seule la réponse à cette question fait passer la spec en `validated`.
-2. Une tranche = un commit relisible seul, tests verts : le test du critère d'abord, puis le code.
+2. Une tranche = un commit relisible seul, tests verts : le test du critère d'abord, puis le code. On joue les
+   tests que la tranche touche ; la suite complète tourne une fois, à la livraison.
 3. `node ${CLAUDE_PLUGIN_ROOT}/scripts/prove.mjs <dossier>` (ou `npm run prove -- <dossier>` si le dépôt l'a) :
    le tableau des critères ; tous tiennent avant de livrer.
-4. La livraison du dépôt (`.claude/method.json` la nomme, par exemple `npm run deliver` : contrôles, attestation, envoi ; jamais un `git push` à la main), la pull request, puis l'agent **verifier** sur la branche : il relit contre la
-   spec et les règles et rend `verdict: ok` ou `refus`.
+4. La livraison du dépôt (`.claude/method.json` la nomme, par exemple `npm run deliver` : contrôles, attestation, envoi ; jamais un `git push` à la main), la pull request, puis l'agent **verifier**, **une seule fois**, quand la
+   branche est sûre : on lui donne le dossier de la spec, la branche et le tableau de `prove` de la livraison (il
+   ne rejoue ni les contrôles ni les preuves). Il rend `verdict: ok` ou `refus` ; ses écarts se corrigent dans un
+   commit, une seule relivraison, sans le relancer pour un détail.
 5. La fusion, à la demande du propriétaire seulement (`gh pr merge --squash --delete-branch`) ; la spec passe `delivered`. Le ménage git se fait seul au démarrage de la session suivante.
 
 `node ${CLAUDE_PLUGIN_ROOT}/scripts/prove.mjs --check` refuse une spec sans statut connu, sans issue ou avec un
