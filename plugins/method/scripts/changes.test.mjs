@@ -39,3 +39,10 @@ test('une spec sans issue, sans statut connu ou avec un critère sans preuve est
   assert.match(found, /pas de numéro d’issue/);
   assert.match(found, /AC-2 sans preuve/);
 });
+
+test('statut prototype : un dossier en prototype est bien formé sans critère encore', () => {
+  const proto = readSpec('---\nstatus: prototype\nissue: 12\n---\n\n# L’accueil, en prototype\n');
+  assert.deepEqual(specFindings(proto), []);
+  const draft = readSpec('---\nstatus: draft\nissue: 12\n---\n\n# Sans critère\n');
+  assert.match(specFindings(draft).join('\n'), /aucun critère/);
+});

@@ -1,12 +1,13 @@
 ---
-name: voie-courte
-description: La voie courte d'un petit correctif (moins de 200 lignes, sans choix nouveau) : issue, test rouge d'abord, correction, mise en forme, contrôles, étiquette fix. À lire avant de corriger un bogue ou une retouche.
+name: fix
+description: La voie fix, celle d'un petit correctif (moins de 200 lignes, sans choix nouveau) : issue, test rouge d'abord, correction, mise en forme, contrôles, étiquette fix. À lire avant de corriger un bogue ou une retouche.
 ---
 
-# La voie courte
+# La voie fix
 
 Un correctif de **moins de 200 lignes**, **sans choix nouveau** (pas de contrat, de schéma ni de décision
-touchés), n'a pas de spec. Sinon : compétence `changement`.
+touchés), n'a pas de spec. Sinon : compétence `change` (ou `prototype` si ce qui se voit n'est pas encore décidé). La garde du plugin refuse,
+sur une branche sans dossier de changement, un commit qui la porterait au-delà de 200 lignes.
 
 1. Une issue (une demande = une issue), puis une branche `claude/<issue>-<sujet>` depuis `main` à jour ; la session dit sa branche et sa pull request.
 2. **Un test qui échoue avant** : il montre le défaut, rouge.
@@ -17,4 +18,4 @@ touchés), n'a pas de spec. Sinon : compétence `changement`.
 
 Les petites retouches se groupent dans une seule pull request en brouillon.
 
-Si la correction grossit, touche un contrat ou demande de trancher : arrêter, et passer par une spec.
+Si la correction grossit, touche un contrat ou demande de trancher : arrêter, et passer par une spec (ou un prototype).

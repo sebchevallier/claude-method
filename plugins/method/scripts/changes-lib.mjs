@@ -2,7 +2,8 @@
 // data: their header, their acceptance criteria and each one's proof. Used by `npm run changes:check` (a step
 // of `npm run check`) and by `npm run prove`.
 
-export const STATUSES = ['draft', 'validated', 'delivered'];
+// `prototype`: the screens are being shown, coded on simulated business; no criteria yet.
+export const STATUSES = ['prototype', 'draft', 'validated', 'delivered'];
 
 /** A spec's header (`status:`, `issue:`) and its criteria, each with its proof (null when it has none). */
 export function readSpec(text) {
@@ -25,7 +26,7 @@ export function specFindings(spec) {
   if (!STATUSES.includes(spec.status)) out.push(`statut « ${spec.status || 'absent'} » : ${STATUSES.join(', ')}`);
   if (!/^\d+$/.test(spec.issue))
     out.push('pas de numéro d’issue (« issue: 123 ») : une spec sans issue n’est pas validée');
-  if (!spec.criteria.length) out.push('aucun critère d’acceptation (« - **AC-1** — … »)');
+  if (!spec.criteria.length && spec.status !== 'prototype') out.push('aucun critère d’acceptation (« - **AC-1** — … »)');
   const seen = new Set();
   for (const c of spec.criteria) {
     if (seen.has(c.id)) out.push(`${c.id} en double (ligne ${c.line})`);

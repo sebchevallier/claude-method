@@ -1,4 +1,4 @@
-// Hook Stop du plugin methode (hooks/hooks.json) : à la fin de chaque réponse, une ligne pour la personne
+// Hook Stop du plugin method (hooks/hooks.json) : à la fin de chaque réponse, une ligne pour la personne
 // (systemMessage) : la branche où l'on travaille, ce qui n'est pas enregistré, ce qui n'est pas poussé.
 // Qu'on sache toujours sur quoi une session travaille, sur le web aussi. Git seul ; n'échoue jamais.
 import { spawnSync } from 'node:child_process';

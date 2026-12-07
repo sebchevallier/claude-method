@@ -1,26 +1,43 @@
-# methode : la méthode du Terrier pour Claude Code
+# method : la méthode du Terrier pour Claude Code
 
 Un plugin Claude Code (et sa place de marché) qui porte une façon de construire : ce qu'on promet se prouve
 par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne déploie de lui-même.
 
 | Partie | Ce qu'elle fait |
 | --- | --- |
-| Compétence `changement` | Spec à critères `AC-n` prouvés par une commande, plan en tranches, statuts `draft` → `validated` → `delivered` |
-| Compétence `voie-courte` | Le petit correctif : issue, test rouge d'abord, correction, contrôles, étiquette `fix` |
-| Compétence `regles` | Le savoir en règles `docs/rules/*.yaml`, chacune avec un contrôle qui la fait tenir |
-| Agent `verificateur` | Relit une branche contre sa spec et les règles, sans le raisonnement de qui a codé ; `verdict: ok` ou `refus` |
+| Compétence `prototype` | Ce qui se voit et n'est pas décidé : les écrans dans la vraie application, métier simulé, montrés avant / après et à toucher ; s'arrête au « oui » |
+| Compétence `change` | Spec à critères `AC-n` prouvés par une commande, plan en tranches, statuts `prototype` → `draft` → `validated` → `delivered` ; le « oui » se demande en clair |
+| Compétence `fix` | Le petit correctif : issue, test rouge d'abord, correction, contrôles, étiquette `fix` |
+| Compétence `rules` | Le savoir en règles `docs/rules/*.yaml`, chacune avec un contrôle qui la fait tenir |
+| Agent `verifier` | Relit une branche contre sa spec et les règles, sans le raisonnement de qui a codé ; `verdict: ok` ou `refus` |
 | `scripts/prove.mjs` | `<dossier>` : joue les preuves d'une spec ; `--check` : refuse une spec mal formée |
-| Hook de garde | Refuse `git push` sur `main`, en force, et `gh workflow run` / `gh run rerun` ; si le dépôt déclare sa livraison dans `.claude/methode.json` (`{ "deliver": "npm run deliver" }`), refuse tout `git push` direct |
-| Hook d’état | À la fin de chaque réponse, une ligne : la branche, ce qui n’est pas enregistré, ce qui n’est pas envoyé |
+| Hook de démarrage (`routing.mjs`) | Au début de chaque session : les trois voies, charger la compétence avant d'agir, le « oui » qui se demande |
+| Hook de garde (`guard.mjs`) | L'envoi : refuse `git push` sur `main`, en force, `gh workflow run` / `gh run rerun`, et tout `git push` si le dépôt déclare sa livraison. L'enregistrement (`git commit`) : refuse du code hors d'une branche `claude/<issue>-<sujet>`, hors de `prototype.paths` pendant un prototype, avant le « oui » (spec en `draft`), et plus de 200 lignes sans dossier de changement |
+| Hook d'état (`status.mjs`) | À la fin de chaque réponse, une ligne : la branche, ce qui n'est pas enregistré, ce qui n'est pas envoyé |
 | Hook de mise en forme | Met en forme chaque fichier modifié avec le formateur du dépôt (biome, sinon prettier) |
+
+## Ce que le dépôt déclare
+
+`.claude/method.json` (`.claude/methode.json` est encore lu) :
+
+```json
+{
+  "deliver": "npm run deliver",
+  "prototype": {
+    "paths": ["**/*.tsx", "**/*.module.css", "packages/design-system/**", "tests/e2e/board/**"],
+    "show": "npm run board -- --before --place <place>",
+    "live": "npm run board -- --live"
+  }
+}
+```
 
 ## Installer
 
 Dans Claude Code :
 
 ```
-/plugin marketplace add sebchevallier/claude-methode
-/plugin install methode@methode
+/plugin marketplace add sebchevallier/claude-method
+/plugin install method@method
 ```
 
 Pour qu'un dépôt le charge partout (Claude Code sur le web compris), dans son `.claude/settings.json` :
@@ -28,9 +45,9 @@ Pour qu'un dépôt le charge partout (Claude Code sur le web compris), dans son 
 ```json
 {
   "extraKnownMarketplaces": {
-    "methode": { "source": { "source": "github", "repo": "sebchevallier/claude-methode" } }
+    "method": { "source": { "source": "github", "repo": "sebchevallier/claude-method" } }
   },
-  "enabledPlugins": { "methode@methode": true }
+  "enabledPlugins": { "method@method": true }
 }
 ```
 
@@ -40,7 +57,7 @@ Le hook de mise en forme utilise le formateur installé dans `node_modules` : su
 ## Tests
 
 ```
-node --test plugins/methode/scripts/*.test.mjs
+npm test
 ```
 
 Licence MIT.
