@@ -223,3 +223,31 @@ test('les redirections ne sont pas des chemins', async () => {
   const { withoutRedirections } = await import('./guard.mjs');
   assert.deepEqual(withoutRedirections(['git', 'commit', '-F', '-', '<<-EOF', '2>&1', '>', 'out.txt', '>>log', 'x.ts']), ['git', 'commit', '-F', '-', 'x.ts']);
 });
+
+test("l'envoi se juge dans le dépôt qu'il envoie (cd, git -C), et pas sur du texte (#6)", () => {
+  const root = mkdtempSync(join(tmpdir(), 'method-push-'));
+  const [livre, libre] = [join(root, 'livre'), join(root, 'libre')];
+  for (const d of [livre, libre]) execFileSync('git', ['init', '-q', d]);
+  mkdirSync(join(livre, '.claude'));
+  writeFileSync(join(livre, '.claude/method.json'), JSON.stringify({ deliver: 'npm run deliver' }));
+  const hook = (command, cwd) =>
+    spawnSync('node', [join(import.meta.dirname, 'guard.mjs')], {
+      input: JSON.stringify({ tool_input: { command }, cwd }),
+      encoding: 'utf8',
+    }).status;
+  const push = 'git push';
+  assert.equal(hook(`${push} -u origin claude/1-x`, livre), 2, 'le dépôt qui se livre');
+  assert.equal(hook(`cd ${libre} && ${push} -u origin claude/1-x`, livre), 0, 'cd vers un dépôt libre');
+  assert.equal(hook(`git -C ${libre} push -u origin claude/1-x`, livre), 0, 'git -C vers un dépôt libre');
+  assert.equal(hook(`direnv exec . git -C ${libre} push -q origin claude/1-x`, livre), 0, 'direnv exec');
+  assert.equal(hook(`cd ${livre} && ${push}`, libre), 2, 'cd vers le dépôt qui se livre');
+  assert.equal(hook(`git -C ${libre} push origin main`, livre), 2, 'main reste interdit partout');
+  assert.equal(hook(`gh issue create --body "ne pas faire ${push} à la main"`, livre), 0, 'du texte');
+  assert.equal(hook(`git commit -q -F - <<'EOF'\n${push} refusé\nEOF\n`, libre), 0, 'un message en heredoc');
+  assert.equal(hook('gh workflow run deploy.yml', libre), 2, 'relancer une publication');
+  const home = spawnSync('node', [join(import.meta.dirname, 'guard.mjs')], {
+    input: JSON.stringify({ tool_input: { command: `cd ~/libre && ${push}` }, cwd: livre }),
+    env: { ...process.env, HOME: root },
+  }).status;
+  assert.equal(home, 0, 'cd ~/…');
+});

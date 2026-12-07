@@ -4,7 +4,8 @@
 // - L'enregistrement (`git commit`) : du code sur une branche qui n'est pas `claude/<issue>-<sujet>` ; du code
 //   hors des chemins d'interface pendant un prototype ; du code avant le « oui » (spec en `draft`) ; plus de
 //   200 lignes sans dossier de changement (la voie fix).
-// Les réglages et les specs se lisent dans le dépôt de la commande (son dossier, ou `git -C`). Reçoit le JSON
+// Les réglages et les specs se lisent dans le dépôt de la commande (son dossier, `cd`, ou `git -C`), envoi compris ;
+// un texte (guillemets, heredoc) n'est pas une commande. Reçoit le JSON
 // de l'outil sur l'entrée ; sort 2 avec la raison pour refuser, 0 sinon.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -175,6 +176,9 @@ export function withoutRedirections(words) {
   return out;
 }
 
+/** Where `cd` leads: `~` is the home folder, as the shell has it. */
+const cdTo = (here, to) => resolve(here, (to ?? '~').replace(/^~(?=\/|$)/, process.env.HOME ?? '~'));
+
 /** Git's own options before its subcommand (`-C dir`, `-c k=v`, `--no-pager`…): the folder and the rest. */
 function gitCall(words, cwd) {
   let i = 1;
@@ -270,7 +274,7 @@ export function commitsOf(command, cwd) {
     while (/^\w+=/.test(words[0] ?? '')) words = words.slice(1);
     if (words[0] === 'direnv' && words[1] === 'exec') words = words.slice(3);
     if (words[0] === 'cd') {
-      here = resolve(here, words[1] ?? process.env.HOME ?? '.');
+      here = cdTo(here, words[1]);
       continue;
     }
     if (words[0] !== 'git') continue;
@@ -316,6 +320,32 @@ export function commitsOf(command, cwd) {
   return out;
 }
 
+/**
+ * Why the sending in a shell command is refused, or '': each `git push` is judged in the repository it sends
+ * (after `cd`, with `git -C`), with that repository's settings; text (quotes, heredocs) is not a command (#6).
+ */
+export function sendRefusal(command, cwd) {
+  let here = cwd;
+  for (let words of segments(command)) {
+    words = withoutRedirections(words);
+    while (/^\w+=/.test(words[0] ?? '')) words = words.slice(1);
+    if (words[0] === 'direnv' && words[1] === 'exec') words = words.slice(3);
+    if (words[0] === 'cd') {
+      here = cdTo(here, words[1]);
+      continue;
+    }
+    let why = '';
+    if (words[0] === 'gh') why = refusal(words.join(' '));
+    else if (words[0] === 'git') {
+      const { dir, sub, args } = gitCall(words, here);
+      if (sub === 'push')
+        why = refusal(['git', 'push', ...args].join(' '), settingsOf(git(dir, 'rev-parse', '--show-toplevel') ?? dir));
+    }
+    if (why) return why;
+  }
+  return '';
+}
+
 /** The first commit a shell command would make, or null (kept for its callers). */
 export const commitOf = (command, cwd) => commitsOf(command, cwd)[0] ?? null;
 
@@ -328,7 +358,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const command = input.tool_input?.command ?? '';
   const cwd = input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
-  let why = refusal(command, settingsOf(git(cwd, 'rev-parse', '--show-toplevel') ?? cwd));
+  let why = sendRefusal(command, cwd);
   for (const commit of why ? [] : commitsOf(command, cwd)) {
     const { prototype, docs } = settingsOf(commit.root);
     why = commitRefusal({ ...commit, specs: specsOf(commit.root), prototype, docs });
