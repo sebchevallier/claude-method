@@ -9,7 +9,7 @@
       "name": "methode",
       "source": "./plugins/methode",
       "description": "Specs à critères prouvés (npm run prove), voie courte des correctifs, règles contrôlées, agent vérificateur, hooks de mise en forme et de garde.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }

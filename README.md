@@ -10,7 +10,7 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
 | Compétence `regles` | Le savoir en règles `docs/rules/*.yaml`, chacune avec un contrôle qui la fait tenir |
 | Agent `verificateur` | Relit une branche contre sa spec et les règles, sans le raisonnement de qui a codé ; `verdict: ok` ou `refus` |
 | `scripts/prove.mjs` | `<dossier>` : joue les preuves d'une spec ; `--check` : refuse une spec mal formée |
-| Hook de garde | Refuse `git push` sur `main`, en force, et `gh workflow run` / `gh run rerun` |
+| Hook de garde | Refuse `git push` sur `main`, en force, et `gh workflow run` / `gh run rerun` ; si le dépôt déclare sa livraison dans `.claude/methode.json` (`{ "deliver": "npm run deliver" }`), refuse tout `git push` direct |
 | Hook de mise en forme | Met en forme chaque fichier modifié avec le formateur du dépôt (biome, sinon prettier) |
 
 ## Installer

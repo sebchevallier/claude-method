@@ -47,13 +47,15 @@ Un critère tient sur **une ligne**, sa preuve sur la suivante :
 | `validated` | le propriétaire a dit oui ; les critères ne changent plus (les réviser : retour à draft) |
 | `delivered` | toutes les preuves passent sur la branche à jour de `main` ; fusionné                    |
 
+**Une spec `delivered` ne se réécrit pas** : ce qui la change (même demandé par le propriétaire) a sa propre spec, qui dit quels critères elle remplace ; dans l'ancienne, ces critères deviennent une ligne « remplacé par … » sans preuve.
+
 ## Le parcours
 
 1. L'issue, puis la spec et le plan en `draft`. **On ne code pas** avant `validated`.
 2. Une tranche = un commit relisible seul, tests verts : le test du critère d'abord, puis le code.
 3. `node ${CLAUDE_PLUGIN_ROOT}/scripts/prove.mjs <dossier>` (ou `npm run prove -- <dossier>` si le dépôt l'a) :
    le tableau des critères ; tous tiennent avant de livrer.
-4. Les contrôles du dépôt, la pull request, puis l'agent **verificateur** sur la branche : il relit contre la
+4. La livraison du dépôt (`.claude/methode.json` la nomme, par exemple `npm run deliver` : contrôles, attestation, envoi ; jamais un `git push` à la main), la pull request, puis l'agent **verificateur** sur la branche : il relit contre la
    spec et les règles et rend `verdict: ok` ou `refus`.
 5. La fusion, à la demande du propriétaire seulement ; la spec passe `delivered`.
 
