@@ -1,6 +1,6 @@
 {
-  "name": "claude-methode",
+  "name": "claude-method",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test plugins/methode/scripts/*.test.mjs" }
+  "scripts": { "test": "node --test --test-reporter=tap plugins/method/scripts/*.test.mjs" }
 }

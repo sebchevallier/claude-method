@@ -1,4 +1,4 @@
-// Les specs d'un dépôt (docs/changes/<AAAA-MM-JJ>-<sujet>/spec.md, compétence « changement ») :
+// Les specs d'un dépôt (docs/changes/<AAAA-MM-JJ>-<sujet>/spec.md, compétence « change ») :
 //   node prove.mjs --check        chaque spec bien formée (statut, issue, une preuve sous chaque critère)
 //   node prove.mjs <dossier>      joue chaque preuve d'une spec, un tableau de ce qui tient
 // Travaille sur le dépôt ouvert (CLAUDE_PROJECT_DIR, sinon le dossier courant). Une preuve se lance depuis sa

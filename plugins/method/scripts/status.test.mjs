@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { stateLine } from './etat.mjs';
+import { stateLine } from './status.mjs';
 
 test('la ligne d’état dit la branche, ce qui n’est pas enregistré et ce qui n’est pas envoyé', () => {
   assert.equal(

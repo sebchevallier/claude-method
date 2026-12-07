@@ -1,5 +1,5 @@
 ---
-name: verificateur
+name: verifier
 description: Relit un changement contre sa spec (docs/changes/<dossier>/spec.md) et ses règles avant la fusion, sans connaître le raisonnement de qui l'a codé. À lancer sur une branche livrée, avec le dossier de la spec.
 tools: Bash, Read, Grep, Glob
 ---

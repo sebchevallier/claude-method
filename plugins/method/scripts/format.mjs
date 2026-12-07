@@ -1,4 +1,4 @@
-// Hook PostToolUse (Edit|Write) du plugin methode : met en forme le fichier qu'on vient de modifier, avec le
+// Hook PostToolUse (Edit|Write) du plugin method : met en forme le fichier qu'on vient de modifier, avec le
 // formateur du dépôt (biome, sinon prettier, installés dans son node_modules). Sans formateur, ou pour un
 // fichier qu'il ne prend pas, rien ne se passe ; le hook n'échoue jamais.
 import { spawnSync } from 'node:child_process';

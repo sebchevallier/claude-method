@@ -1,0 +1,32 @@
+// Hook SessionStart du plugin method (hooks/hooks.json) : au début de chaque session, la session reçoit les
+// trois voies et la règle « charger la compétence de la voie avant d'agir ». Une compétence ne se lit que si
+// on y pense ; ce rappel ne dépend pas d'y penser. N'échoue jamais.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/** What the session is told at its start, from the repository's settings (`.claude/method.json`). */
+export function routingText(settings = {}) {
+  const show = settings.prototype?.show ? ` (\`${settings.prototype.show}\`` : '';
+  const live = settings.prototype?.live ? `${show ? ', ' : ' ('}\`${settings.prototype.live}\`` : '';
+  const deliver = settings.deliver ? ` La livraison passe par \`${settings.deliver}\`, jamais par un \`git push\` à la main.` : '';
+  return [
+    'Méthode du dépôt (plugin method). Avant toute modification, choisir la voie et charger sa compétence :',
+    `- prototype (compétence \`method:prototype\`) : ce qu'on voit change, ou le choix n'est pas fait. Les écrans dans la vraie application, métier simulé, montrés au propriétaire${show}${live}${show || live ? ')' : ''} ; rien de plus avant son « oui ».`,
+    "- change (compétence `method:change`) : un choix, un contrat, un schéma, plusieurs familles. Issue, spec et plan en draft ; pas de code avant `validated`.",
+    '- fix (compétence `method:fix`) : moins de 200 lignes, sans choix nouveau. Issue, test rouge d’abord, correction.',
+    `Une tâche = une issue et sa branche \`claude/<issue>-<sujet>\`. Une phrase d'élan (« on y va ») n'est pas un « oui » : demander « Je passe la spec en validated ? ».${deliver} La garde du plugin refuse un commit qui sort de la voie.`,
+  ].join('\n');
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  let settings = {};
+  const dir = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  for (const name of ['.claude/method.json', '.claude/methode.json'])
+    try {
+      settings = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+      break;
+    } catch {}
+  process.stdout.write(
+    JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: routingText(settings) } }),
+  );
+}

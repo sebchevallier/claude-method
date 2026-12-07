@@ -1,5 +1,5 @@
 ---
-name: changement
+name: change
 description: La méthode d'un changement qui demande un choix, touche un contrat, un schéma ou plusieurs familles : spec à critères AC prouvés par une commande, plan en tranches, prove, vérificateur. À lire avant d'écrire une spec, de coder un changement non trivial ou de déclarer qu'il est fini.
 ---
 
@@ -7,7 +7,11 @@ description: La méthode d'un changement qui demande un choix, touche un contrat
 
 Un changement qui demande un choix, touche un contrat, un schéma ou plusieurs familles a son dossier
 `docs/changes/<AAAA-MM-JJ>-<sujet>/`, avec `spec.md` et `plan.md`. Un petit correctif sans choix nouveau suit la
-**voie courte** (compétence `voie-courte`).
+voie **fix** (compétence `fix`). Ce qui se voit et n'est pas encore décidé passe d'abord par la voie **prototype**
+(compétence `prototype`).
+
+Après un prototype validé, la spec reprend son dossier : elle le cite (les écrans montrés, les décisions
+tranchées), met **un critère par point visible** et liste dans « Décisions à prendre » tout ce qui s'en écarte.
 
 ## La spec
 
@@ -43,6 +47,7 @@ Un critère tient sur **une ligne**, sa preuve sur la suivante :
 
 | Statut      | Quand                                                                                     |
 | ----------- | ----------------------------------------------------------------------------------------- |
+| `prototype` | les écrans se montrent, codés sur le métier simulé (compétence `prototype`) ; pas encore de critère |
 | `draft`     | écrite, pas encore relue par le propriétaire                                              |
 | `validated` | le propriétaire a dit oui ; les critères ne changent plus (les réviser : retour à draft) |
 | `delivered` | toutes les preuves passent sur la branche à jour de `main` ; fusionné                    |
@@ -55,11 +60,16 @@ Une tâche = une branche **`claude/<numéro de l'issue>-<sujet>`** (jamais un no
 
 ## Le parcours
 
-1. L'issue, puis la spec et le plan en `draft`. **On ne code pas** avant `validated`.
+1. L'issue, puis la spec et le plan en `draft`. **On ne code pas** avant `validated` : la garde du plugin refuse un
+   commit de code quand la spec de la branche est en `draft`.
+
+   **Le oui se demande en clair.** Une phrase d'élan (« on y va », « on fait la cible ») ou un accord sur autre
+   chose n'est pas un « oui » à la spec. La session montre la spec et demande : « Je passe la spec en validated ? ».
+   Seule la réponse à cette question fait passer la spec en `validated`.
 2. Une tranche = un commit relisible seul, tests verts : le test du critère d'abord, puis le code.
 3. `node ${CLAUDE_PLUGIN_ROOT}/scripts/prove.mjs <dossier>` (ou `npm run prove -- <dossier>` si le dépôt l'a) :
    le tableau des critères ; tous tiennent avant de livrer.
-4. La livraison du dépôt (`.claude/methode.json` la nomme, par exemple `npm run deliver` : contrôles, attestation, envoi ; jamais un `git push` à la main), la pull request, puis l'agent **verificateur** sur la branche : il relit contre la
+4. La livraison du dépôt (`.claude/method.json` la nomme, par exemple `npm run deliver` : contrôles, attestation, envoi ; jamais un `git push` à la main), la pull request, puis l'agent **verifier** sur la branche : il relit contre la
    spec et les règles et rend `verdict: ok` ou `refus`.
 5. La fusion, à la demande du propriétaire seulement ; la spec passe `delivered`.
 
@@ -67,4 +77,4 @@ Une tâche = une branche **`claude/<numéro de l'issue>-<sujet>`** (jamais un no
 critère sans preuve : à brancher dans les contrôles du dépôt.
 
 Une décision durable prise dans une spec va aussi dans `docs/adr/` et, si elle se contrôle, dans
-`docs/rules/` (compétence `regles`).
+`docs/rules/` (compétence `rules`).
