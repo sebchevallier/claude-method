@@ -22,7 +22,7 @@ test('les compétences ont des noms anglais, chacune le sien, et une description
 
 test('la voie prototype : frontend-design, le métier simulé, show et live, les décisions, l’arrêt au oui', () => {
   const s = skill('prototype');
-  for (const part of ['frontend-design', 'métier simulé', '`show`', '`live`', 'liste des décisions', 'S\'arrêter', 'status: prototype', 'paths'])
+  for (const part of ['frontend-design', 'métier simulé', '`show`', '`live`', 'liste des décisions', 'S\'arrêter', 'status: prototype', 'paths', "**L'issue**", 'claude/<issue>-<sujet>', 'design system', 'principes d\'interface'])
     assert.ok(s.includes(part), part);
 });
 

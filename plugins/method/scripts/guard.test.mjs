@@ -106,3 +106,120 @@ test('prototype sans métier : la garde lit un vrai commit, ses fichiers et la s
   assert.match(hook.stderr, /model\.ts/);
   assert.equal(commitOf('git status', root), null);
 });
+
+// A throwaway repository on `claude/12-accueil`, its change in prototype (interface: *.tsx): `model.ts`
+// (business) and `Hub.tsx` (interface) changed and not staged, `new.ts` untracked.
+function prototypeRepo(settings = { prototype: { paths: ['**/*.tsx'] } }) {
+  const root = mkdtempSync(join(tmpdir(), 'method-'));
+  const g = (...args) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...args], { cwd: root, stdio: 'pipe' });
+  g('init', '-q', '-b', 'main');
+  writeFileSync(join(root, 'model.ts'), 'a\n');
+  writeFileSync(join(root, 'Hub.tsx'), 'a\n');
+  g('add', '.');
+  g('commit', '-q', '-m', 'init');
+  g('checkout', '-q', '-b', 'claude/12-accueil');
+  mkdirSync(join(root, 'docs/changes/2026-12-07-accueil'), { recursive: true });
+  writeFileSync(join(root, 'docs/changes/2026-12-07-accueil/spec.md'), '---\nstatus: prototype\nissue: 12\n---\n');
+  mkdirSync(join(root, '.claude'));
+  writeFileSync(join(root, '.claude/method.json'), JSON.stringify(settings));
+  g('add', '.');
+  g('commit', '-q', '-m', 'spec');
+  writeFileSync(join(root, 'model.ts'), 'b\n');
+  writeFileSync(join(root, 'Hub.tsx'), 'b\n');
+  writeFileSync(join(root, 'new.ts'), 'b\n');
+  return root;
+}
+const hook = (cwd, command) =>
+  spawnSync('node', [join(import.meta.dirname, 'guard.mjs')], { input: JSON.stringify({ cwd, tool_input: { command } }), encoding: 'utf8' });
+
+test('les formes courantes d’un commit sont lues : add dans la même commande, chemins nommés, -a où qu’il soit, options de git, cd', () => {
+  const root = prototypeRepo();
+  const elsewhere = mkdtempSync(join(tmpdir(), 'ailleurs-'));
+  for (const [cwd, command] of [
+    [root, 'git add model.ts && git commit -m x'],
+    [root, 'git add -A; git commit -m x'],
+    [root, 'git add new.ts Hub.tsx && git commit -m "x"'],
+    [root, 'git commit model.ts -m x'],
+    [root, 'git commit -m x -- model.ts'],
+    [root, 'git commit -o model.ts -m x'],
+    [root, 'git commit -m x -a'],
+    [root, 'git commit -m "x" --all'],
+    [root, 'git -c user.name=t commit -am x'],
+    [root, 'git --no-pager commit -am x'],
+    [elsewhere, `cd ${root} && git commit -am x`],
+    [elsewhere, `git -C ${root} commit -am x`],
+  ]) {
+    const r = hook(cwd, command);
+    assert.equal(r.status, 2, command);
+    assert.match(r.stderr, /model\.ts|new\.ts/, command);
+  }
+  // Interface only: it may be recorded.
+  for (const command of ['git add Hub.tsx && git commit -m x', 'git commit Hub.tsx -m "model.ts"'])
+    assert.equal(hook(root, command).status, 0, command);
+});
+
+test('pas de faux refus : texte entre guillemets, --dry-run, commit-tree', () => {
+  const root = prototypeRepo();
+  execFileSync('git', ['add', 'model.ts'], { cwd: root });
+  for (const command of [
+    'gh pr create --title t --body "puis git commit -m x"',
+    "echo 'git commit -am x'",
+    'git commit --dry-run -m x',
+    'git commit-tree HEAD^{tree} -m x',
+    'git commit-graph write',
+  ])
+    assert.equal(hook(root, command).status, 0, command);
+});
+
+test('la documentation s’enregistre toujours : docs, .md, .gitignore, .claude, .vscode, modèles d’issue, et ce que le dépôt déclare', () => {
+  const at = (files, settings) => commitRefusal({ branch: 'main', files, specs: [], lines: 0, ...settings });
+  for (const f of ['docs/a.txt', 'README.md', '.gitignore', '.claude/settings.json', '.vscode/settings.json', '.github/ISSUE_TEMPLATE/bug.md'])
+    assert.equal(at([f]), '', f);
+  assert.match(at(['notes/x.txt']), /claude\/<issue>-<sujet>/);
+  assert.equal(at(['notes/x.txt'], { docs: ['notes/**'] }), '');
+});
+
+test('la voie fix compte le code : ni fichiers de verrouillage ni documentation dans les 200 lignes', () => {
+  const root = mkdtempSync(join(tmpdir(), 'method-'));
+  const g = (...args) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...args], { cwd: root, stdio: 'pipe' });
+  g('init', '-q', '-b', 'main');
+  g('commit', '-q', '--allow-empty', '-m', 'init');
+  g('checkout', '-q', '-b', 'claude/99-montee');
+  const many = (n) => Array.from({ length: n }, (_, i) => `${i}\n`).join('');
+  writeFileSync(join(root, 'package-lock.json'), many(500));
+  mkdirSync(join(root, 'docs'));
+  writeFileSync(join(root, 'docs/notes.md'), many(300));
+  writeFileSync(join(root, 'package.json'), many(10));
+  assert.equal(hook(root, 'git add -A && git commit -m x').status, 0);
+  writeFileSync(join(root, 'big.ts'), many(250));
+  const r = hook(root, 'git add -A && git commit -m x');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /200 lignes de code \(ici 260\)/);
+});
+
+test('une issue à plusieurs dossiers : celui qui n’est pas livré compte', () => {
+  const specs = [
+    { issue: '12', status: 'delivered', dir: 'docs/changes/2026-12-01-accueil' },
+    { issue: '12', status: 'draft', dir: 'docs/changes/2026-12-07-accueil-suite' },
+  ];
+  assert.match(commitRefusal({ branch: 'claude/12-accueil', files: ['a.ts'], specs, lines: 1 }), /draft/);
+  assert.match(
+    commitRefusal({ branch: 'claude/12-accueil', files: ['a.ts'], specs: [...specs].reverse(), lines: 1 }),
+    /draft/,
+  );
+});
+
+test('un message en heredoc n’est pas lu comme des commandes, et le commit qui le suit est bien lu', () => {
+  const root = prototypeRepo();
+  const message = "Le titre\n\ngit add -A && git commit -am x\ncd /tmp; git commit -a\nEOF2\n";
+  assert.equal(hook(root, `git add Hub.tsx && git commit -q -F - <<'EOF'\n${message}EOF\n`).status, 0);
+  assert.equal(hook(root, `git add Hub.tsx && git commit -m "$(cat <<'EOF'\n${message}EOF\n)"`).status, 0);
+  const r = hook(root, `git add -A && git commit -q -F - <<-EOF\n${message}\tEOF\ngit status`);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /model\.ts/);
+});
+
+test('les redirections ne sont pas des chemins', async () => {
+  const { withoutRedirections } = await import('./guard.mjs');
+  assert.deepEqual(withoutRedirections(['git', 'commit', '-F', '-', '<<-EOF', '2>&1', '>', 'out.txt', '>>log', 'x.ts']), ['git', 'commit', '-F', '-', 'x.ts']);
+});
