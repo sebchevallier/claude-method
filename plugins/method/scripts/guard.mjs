@@ -1,6 +1,6 @@
 // PreToolUse hook (Bash) of the method plugin (hooks/hooks.json): refuses what the method forbids.
 // - Pushing: to main, by force, re-running a publication oneself; and, when the repository declares its delivery
-//   in `.claude/method.json` (`{ "deliver": "npm run deliver" }`), any direct `git push`.
+//   in `.claude/method.json` (`{ "deliver": "npm run deliver" }`), any direct `git push` but the deletion of a branch other than main.
 // - Recording (`git commit`): code on a branch that is not `claude/<issue>-<topic>`; code outside the interface
 //   paths during a prototype; code before the « oui » (spec in `draft`); more than 200 lines without a change
 //   folder (the fix lane).
@@ -20,6 +20,18 @@ export function refusal(command, { deliver = '' } = {}) {
     if (/ (--force|--force-with-lease|-f)( |=)/.test(args) || / \+\S/.test(args)) return 'Pousser en force est interdit.';
     if (/^( -\S+)* \S+ (\S+:)?(main|master)\b/.test(args) || / HEAD:(main|master)\b/.test(args))
       return 'Pousser sur main est interdit : une branche et une pull request.';
+    // Deleting a branch delivers nothing: allowed, except main.
+    const words = args.trim().split(' ');
+    const end = words.findIndex((w) => /^(&&|\|\||;|\|)$/.test(w) || /[;&|]$/.test(w));
+    const own = end < 0 ? words : words.slice(0, end + (/[;&|]$/.test(words[end]) ? 1 : 0));
+    const refs = own.map((w) => w.replace(/[;&|]+$/, '')).filter((w) => w && !w.startsWith('-'));
+    const flagged = own.some((w) => w === '--delete' || w === '-d');
+    const deleted = flagged ? refs.slice(1) : refs.slice(1).filter((r) => r.startsWith(':'));
+    if (deleted.length && (flagged || deleted.length === refs.length - 1)) {
+      if (deleted.some((r) => /^:?(refs\/heads\/)?(main|master)$/.test(r)))
+        return 'Supprimer main est interdit.';
+      return '';
+    }
     if (deliver)
       return `Ce dépôt se livre par \`${deliver}\` (contrôles, attestation, envoi) : pas de git push à la main.`;
   }

@@ -27,6 +27,24 @@ test('un dépôt qui déclare sa livraison refuse tout git push direct', () => {
   assert.equal(refusal('npm run deliver', { deliver }), '');
 });
 
+test('supprimer une branche passe, sauf main, même quand le dépôt déclare sa livraison', () => {
+  const deliver = 'npm run deliver';
+  for (const c of [
+    'git push origin --delete claude/12-x',
+    'git push -d origin claude/12-x renovate/firebase',
+    'direnv exec . git push origin :claude/12-x',
+    'git -C /w push origin --delete claude/a claude/b',
+  ])
+    assert.equal(refusal(c, { deliver }), '', c);
+  for (const c of [
+    'git push origin --delete main',
+    'git push origin :master',
+    'git push -d origin claude/x main',
+    'git push origin --delete claude/x --force',
+  ])
+    assert.notEqual(refusal(c, { deliver }), '', c);
+});
+
 test('le hook laisse passer une branche, la livraison et les lectures', () => {
   for (const c of [
     'git push -u origin claude/method-outillee',
