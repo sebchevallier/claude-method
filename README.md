@@ -5,15 +5,15 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
 
 | Partie | Ce qu'elle fait |
 | --- | --- |
-| Compétence `prototype` | Ce qui se voit et n'est pas décidé : les écrans dans la vraie application, métier simulé, montrés avant / après et à toucher ; s'arrête au « oui », puis une retouche se livre en fix, un changement passe en spec |
-| Compétence `change` | Spec à critères `AC-n` prouvés par une commande, plan en tranches, statuts `prototype` → `draft` → `validated` → `delivered` ; le « oui » se demande en clair |
+| Compétence `prototype` | Ce qui se voit et n'est pas décidé : les écrans dans la vraie application, métier simulé, montrés avant / après et à toucher ; s'arrête à un seul « oui » : une retouche se livre en fix, un changement passe en spec validée sans autre question, et le code part à un agent au contexte neuf |
+| Compétence `change` | Spec à critères `AC-n` prouvés par une commande, plan en tranches, statuts `prototype` → `draft` → `validated` → `delivered` ; un seul « oui » par changement, qui peut donner la fusion (`merge: auto`), demandé en clair ; prove, vérificateur, puis une seule livraison |
 | Compétence `fix` | Le petit correctif, ou la retouche d'interface validée au board : issue, test rouge d'abord, correction, contrôles, étiquette `fix` |
 | Compétence `rules` | Le savoir en règles `docs/rules/*.yaml`, chacune avec un contrôle qui la fait tenir |
 | Agent `verifier` | Relit une branche contre sa spec et les règles, sans le raisonnement de qui a codé ; sur un modèle léger, une seule fois, sans rejouer les preuves ; `verdict: ok` ou `refus` |
 | `scripts/prove.mjs` | `<dossier>` : joue les preuves d'une spec ; `--check` : refuse une spec mal formée |
-| Hook de démarrage (`routing.mjs`) | Au début de chaque session : les trois voies, charger la compétence avant d'agir, le « oui » qui se demande, le travail borné confié à un agent Sonnet |
+| Hook de démarrage (`routing.mjs`) | Au début de chaque session : les trois voies, charger la compétence avant d'agir, le « oui » unique qui se demande, `/clear` après une fusion seulement, le travail borné confié à un agent Sonnet |
 | Hook de ménage (`clean.mjs`) | Au début de chaque session : les branches fusionnées (supprimées sur le serveur, sans rien de plus en local) et leur worktree propre partent, la session assise sur l'une d'elles repart de la branche par défaut, mise à jour sans fusion. Rien qui ne soit sur le serveur ne se perd. Cocher « Automatically delete head branches » sur le dépôt GitHub |
-| Hook de garde (`guard.mjs`) | L'envoi : refuse `git push` sur `main`, en force, `gh workflow run` / `gh run rerun`, et tout `git push` si le dépôt déclare sa livraison, sauf la suppression d'une branche autre que `main` (`--delete`, `:branche`). L'enregistrement (`git commit`) : refuse du code hors d'une branche `claude/<issue>-<sujet>`, hors de `prototype.paths` pendant un prototype, avant le « oui » (spec en `draft`), et plus de 200 lignes sans dossier de changement |
+| Hook de garde (`guard.mjs`) | L'envoi : refuse `git push` sur `main`, en force, `gh workflow run` / `gh run rerun`, et tout `git push` si le dépôt déclare sa livraison, sauf la suppression d'une branche autre que `main` (`--delete`, `:branche`). L'enregistrement (`git commit`) : refuse du code hors d'une branche `claude/<issue>-<sujet>`, hors de `prototype.paths` pendant un prototype, avant le « oui » (spec en `draft`), et plus de 200 lignes de code (tests, documentation et fichiers de verrouillage exclus) sans dossier de changement |
 | Hook d'état (`status.mjs`) | À la fin de chaque réponse, une ligne : la branche, ce qui n'est pas enregistré, ce qui n'est pas envoyé |
 | Hook de mise en forme | Met en forme chaque fichier modifié avec le formateur du dépôt (biome, sinon prettier) |
 
@@ -32,11 +32,15 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
 }
 ```
 
+Les fichiers de test ne comptent pas dans les 200 lignes : `**/*.test.*`, `**/*.spec.*`, `tests/**`,
+`**/__tests__/**`, `**/__snapshots__/**`, `**/*.snap`, plus les motifs de `tests` (liste) dans
+`.claude/method.json`.
+
 ## Ce que la garde ne voit pas
 
 La garde lit la commande et le dépôt, pas la conversation : elle ne sait pas qui a dit oui. Une session qui
 écrirait elle-même `status: validated` dans une spec passerait. Le « oui » reste celui du propriétaire, demandé
-en clair (« Je passe la spec en validated ? ») ; la documentation (`docs/`, `*.md`, `.gitignore`, `.claude/`,
+en clair (« Les écrans sont bons : je fige la spec et j'enchaîne le code (et je fusionne si tout est vert) ? ») ; la documentation (`docs/`, `*.md`, `.gitignore`, `.claude/`,
 `.vscode/`, `.github/ISSUE_TEMPLATE/`, et ce que `docs` ajoute dans `.claude/method.json`) s'enregistre toujours.
 
 ## Passer de methode à method
