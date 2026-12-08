@@ -269,3 +269,31 @@ test("l'envoi se juge dans le dépôt qu'il envoie (cd, git -C), et pas sur du t
   }).status;
   assert.equal(home, 0, 'cd ~/…');
 });
+
+test('les tests ne comptent pas dans les 200 lignes : 150 de code et 300 de test passent, 250 de code non', () => {
+  const root = mkdtempSync(join(tmpdir(), 'method-'));
+  const g = (...args) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...args], { cwd: root, stdio: 'pipe' });
+  g('init', '-q', '-b', 'main');
+  g('commit', '-q', '--allow-empty', '-m', 'init');
+  g('checkout', '-q', '-b', 'claude/98-tests');
+  const many = (n) => Array.from({ length: n }, (_, i) => `${i}\n`).join('');
+  mkdirSync(join(root, 'tests'));
+  mkdirSync(join(root, 'src/__tests__'), { recursive: true });
+  mkdirSync(join(root, 'e2e'));
+  writeFileSync(join(root, 'code.ts'), many(150));
+  writeFileSync(join(root, 'code.test.ts'), many(100));
+  writeFileSync(join(root, 'code.spec.ts'), many(50));
+  writeFileSync(join(root, 'tests/a.ts'), many(50));
+  writeFileSync(join(root, 'src/__tests__/b.ts'), many(50));
+  writeFileSync(join(root, 'a.snap'), many(50));
+  assert.equal(hook(root, 'git add -A && git commit -m x').status, 0);
+  // what the repository declares in `tests` does not count either
+  mkdirSync(join(root, '.claude'));
+  writeFileSync(join(root, '.claude/method.json'), JSON.stringify({ tests: ['e2e/**'] }));
+  writeFileSync(join(root, 'e2e/flow.ts'), many(100));
+  assert.equal(hook(root, 'git add -A && git commit -m x').status, 0);
+  writeFileSync(join(root, 'more.ts'), many(100));
+  const r = hook(root, 'git add -A && git commit -m x');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /200 lignes de code \(ici 250\)/);
+});

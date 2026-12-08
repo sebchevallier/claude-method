@@ -64,6 +64,13 @@ const isDocOf = (extra = []) => {
 export const isLock = (f) =>
   /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|Cargo\.lock|poetry\.lock|Gemfile\.lock|composer\.lock|go\.sum)$/.test(f);
 
+/** Tests: not counted in the fix's lines either (a red test first must not tip a small fix into a spec). */
+export const TESTS = ['**/*.test.*', '**/*.spec.*', 'tests/**', '**/__tests__/**', '**/__snapshots__/**', '**/*.snap'];
+const isTestOf = (extra = []) => {
+  const tests = [...TESTS, ...extra].map(glob);
+  return (f) => tests.some((t) => t(f));
+};
+
 export const FIX_LIMIT = 200;
 
 /** The change that holds for an issue: the one not delivered yet, else the latest. */
@@ -75,7 +82,7 @@ const changeOf = (specs, issue) => {
 /**
  * Why a commit is refused, or '' when it may be recorded.
  * `files`: what the commit records; `specs`: the repository's changes ({ status, issue, dir }); `lines`: the
- * code (neither documentation nor lock files) the branch changes against main once this commit is in;
+ * code (neither documentation, tests nor lock files) the branch changes against main once this commit is in;
  * `prototype`: the repository's interface paths; `docs`: what the repository adds to the documentation.
  */
 export function commitRefusal({ branch, files, specs, lines, prototype = {}, docs = [] }) {
@@ -317,8 +324,10 @@ export function commitsOf(command, cwd) {
       const pathsFiles = tracked.filter((f) => named.some((t) => t(f)));
       recorded = c.include ? [...new Set([...recorded, ...pathsFiles])] : pathsFiles;
     }
-    const isDoc = isDocOf(settingsOf(root).docs);
-    const isCode = (f) => !isDoc(f) && !isLock(f);
+    const settings = settingsOf(root);
+    const isDoc = isDocOf(settings.docs);
+    const isTest = isTestOf(settings.tests);
+    const isCode = (f) => !isDoc(f) && !isLock(f) && !isTest(f);
     const base = git(root, 'merge-base', 'HEAD', 'origin/main') ?? git(root, 'merge-base', 'HEAD', 'main');
     const committed = base ? count(git(root, 'diff', '--numstat', '--no-renames', base, 'HEAD'), isCode) : 0;
     const pending = recorded.filter(isCode).reduce((n, f) => n + pendingLines(root, f, untracked.includes(f)), 0);
