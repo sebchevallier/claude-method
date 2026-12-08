@@ -5,9 +5,9 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
 
 | Partie | Ce qu'elle fait |
 | --- | --- |
-| Compétence `prototype` | Ce qui se voit et n'est pas décidé : les écrans dans la vraie application, métier simulé, montrés avant / après et à toucher ; s'arrête au « oui » |
+| Compétence `prototype` | Ce qui se voit et n'est pas décidé : les écrans dans la vraie application, métier simulé, montrés avant / après et à toucher ; s'arrête au « oui », puis une retouche se livre en fix, un changement passe en spec |
 | Compétence `change` | Spec à critères `AC-n` prouvés par une commande, plan en tranches, statuts `prototype` → `draft` → `validated` → `delivered` ; le « oui » se demande en clair |
-| Compétence `fix` | Le petit correctif : issue, test rouge d'abord, correction, contrôles, étiquette `fix` |
+| Compétence `fix` | Le petit correctif, ou la retouche d'interface validée au board : issue, test rouge d'abord, correction, contrôles, étiquette `fix` |
 | Compétence `rules` | Le savoir en règles `docs/rules/*.yaml`, chacune avec un contrôle qui la fait tenir |
 | Agent `verifier` | Relit une branche contre sa spec et les règles, sans le raisonnement de qui a codé ; sur un modèle léger, une seule fois, sans rejouer les preuves ; `verdict: ok` ou `refus` |
 | `scripts/prove.mjs` | `<dossier>` : joue les preuves d'une spec ; `--check` : refuse une spec mal formée |

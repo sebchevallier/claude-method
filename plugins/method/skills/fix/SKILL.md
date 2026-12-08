@@ -16,6 +16,10 @@ sur une branche sans dossier de changement, un commit qui la porterait au-delà 
 5. Tous les contrôles du dépôt (`npm run check`, ou sa livraison : `npm run deliver`).
 6. La pull request porte l'étiquette **fix** ; elle se fusionne à la demande du propriétaire (`gh pr merge --squash --delete-branch`). Le reste du ménage (branches fusionnées, worktrees, `main` à jour) se fait seul au démarrage de la session suivante.
 
+Une **retouche d'interface** validée sur le board (compétence `prototype`, « Je livre la retouche en fix ? »)
+prend aussi cette voie : le dossier du prototype s'efface, ses tests sont ceux des points qui se mesurent,
+l'avant / après accepté vaut pour le reste.
+
 Un défaut vu en passant, pendant une autre tâche ou sur une autre branche, ne se contente pas d'être signalé : il prend cette voie, avec sa propre issue et sa branche depuis `main`, sans attendre le propriétaire ; la session le dit dans son compte rendu.
 
 Pas de vérificateur ni de spec : pour un petit correctif, le circuit complet coûte un ordre de grandeur de plus
