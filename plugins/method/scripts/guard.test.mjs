@@ -221,6 +221,10 @@ test('une issue à plusieurs dossiers : celui qui n’est pas livré compte', ()
     { issue: '12', status: 'draft', dir: 'docs/changes/2026-12-07-accueil-suite' },
   ];
   assert.match(commitRefusal({ branch: 'claude/12-accueil', files: ['a.ts'], specs, lines: 1 }), /draft/);
+  // One « oui » only: the refusal asks the single question, never the former second one.
+  const why = commitRefusal({ branch: 'claude/12-accueil', files: ['a.ts'], specs, lines: 1 });
+  assert.ok(why.includes('je la fige et j\'enchaîne le code'));
+  assert.ok(!why.includes('Je passe la spec en validated ?'));
   assert.match(
     commitRefusal({ branch: 'claude/12-accueil', files: ['a.ts'], specs: [...specs].reverse(), lines: 1 }),
     /draft/,

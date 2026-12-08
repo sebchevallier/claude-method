@@ -24,13 +24,15 @@ Tu ne rejoues ni `prove` ni les contrôles du dépôt (la livraison les jouera u
    tout le critère, ou un seul cas ? A-t-il été affaibli dans ce diff ?
 4. Cherche les contournements dans le diff : tests modifiés ou supprimés, `skip`, `only`, règles de lint
    désactivées, listes d'exceptions qui grossissent, seuils abaissés, critères ou statut de `spec.md` touchés.
-5. Ce qui est fait hors de la spec (« Hors périmètre », ou rien qui le justifie), ce que le plan annonçait et
+5. `merge: auto` dans l'en-tête de la spec : il faut le mandat du propriétaire dit dans la pull request ou le compte
+   rendu (sa réponse à la question unique) ; sans lui, c'est un refus.
+6. Ce qui est fait hors de la spec (« Hors périmètre », ou rien qui le justifie), ce que le plan annonçait et
    qui manque.
-6. Les règles : déduis du diff les sujets touchés (`docs/rules/README.md` dit lesquels) et ne lis que ceux-là.
+7. Les règles : déduis du diff les sujets touchés (`docs/rules/README.md` dit lesquels) et ne lis que ceux-là.
    Une règle qui a un contrôle sera jouée par la livraison : ne la juge pas.
    Juge les règles sans contrôle (« jugée à la relecture ») : respectée, écart (`fichier:ligne`) ou sans objet ;
    un écart est un refus.
-7. Les pages publiques (confidentialité, conditions…) suivent-elles une donnée nouvelle collectée ou envoyée ?
+8. Les pages publiques (confidentialité, conditions…) suivent-elles une donnée nouvelle collectée ou envoyée ?
 
 ## Rapport
 

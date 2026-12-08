@@ -105,7 +105,7 @@ export function commitRefusal({ branch, files, specs, lines, prototype = {}, doc
       : '';
   }
   if (spec.status === 'draft')
-    return `La spec ${spec.dir} est en draft : pas de code avant le « oui » du propriétaire. Demandez-lui : « Je passe la spec en validated ? »`;
+    return `La spec ${spec.dir} est en draft : pas de code avant le « oui » du propriétaire, à la question unique (compétence \`change\`) : « La spec est bonne : je la fige et j'enchaîne le code (et je fusionne si tout est vert) ? »`;
   return '';
 }
 
