@@ -52,13 +52,15 @@ Dans `.claude/method.json` :
      (rien de coupé, rien qui dépasse, un élément présent ou absent), la livraison, l'étiquette `fix`. Ni spec ni
      vérificateur : l'avant / après accepté vaut pour ce qui ne se juge qu'à l'œil. La garde applique alors la
      limite des 200 lignes ; au-delà, c'est un changement.
-   - **Un changement** (du métier, un contrat, un choix durable suit) : « Je passe le prototype en spec ? ».
-     Alors le dossier passe en `draft` (compétence `change`) : la spec cite le prototype, met un critère par
-     point visible, et le reste suit la voie `change` (spec validée, puis le métier, ses tests, la livraison, le
-     vérificateur), dans une nouvelle session. **Avant `/clear`**, le prototype et la spec en `draft` sont
-     enregistrés et envoyés par la livraison du dépôt (en brouillon), la branche et la pull request dites : sans
-     cela, `/clear` (ou une session web reprise) les perd. Ensuite seulement `/clear`, et la suite part du
-     dossier du changement.
+   - **Un changement** (du métier, un contrat, un choix durable suit) : **une seule question**, qui peut aussi
+     donner la fusion :
+     « Les écrans sont bons : je fige la spec et j'enchaîne le code (et je fusionne si tout est vert) ? ».
+     Après le oui, dans la même session : le dossier passe en spec (compétence `change`) ; elle
+     cite le prototype, met un critère par point visible, puis passe `validated` **sans nouvelle question** si
+     elle n'ouvre aucune décision nouvelle (sinon la question se repose). Si le propriétaire a donné la
+     fusion, la spec porte `merge: auto`. Le code part ensuite à un agent au contexte neuf, dans le même
+     dossier, sans worktree (compétence `change`). Pas de livraison du brouillon ni de `/clear` entre le oui et
+     le code.
 
 ## Ce qui ne se fait pas
 
@@ -66,4 +68,4 @@ Dans `.claude/method.json` :
 - Du métier « pour voir » : s'il faut un comportement pour juger un écran, il se simule dans les données de
   démonstration ou les faux services.
 - Une spec pour une retouche : le circuit complet coûte un ordre de grandeur de plus sans rien prouver de plus.
-- Prendre l'enthousiasme pour un oui : « on y va », « on fait la cible » ne valident pas un prototype.
+- Prendre l'enthousiasme pour un oui : « on y va », « on fait la cible » ne valident pas un prototype ; la question unique se pose en clair.
