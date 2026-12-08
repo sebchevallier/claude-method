@@ -71,7 +71,7 @@ Une tâche = une branche **`claude/<numéro de l'issue>-<sujet>`** (jamais un no
 **Un seul oui par changement.** Le propriétaire juge les écrans (compétence `prototype`) ou la spec, et répond à
 une seule question, posée en clair. Après un prototype :
 « Les écrans sont bons : je fige la spec et j'enchaîne le code (et je fusionne si tout est vert) ? ».
-Sans prototype, la spec en `draft` est montrée et la question est la même, sur la spec. Son oui peut donner la fusion, jamais par défaut : la spec porte alors `merge: auto`.
+Sans prototype, la spec en `draft` est montrée : « La spec est bonne : je la fige et j'enchaîne le code (et je fusionne si tout est vert) ? ». Son oui peut donner la fusion, jamais par défaut : la spec porte alors `merge: auto`.
 
 1. L'issue, puis la spec et le plan. **On ne code pas** avant `validated` : la garde du plugin refuse un commit de
    code quand la spec de la branche est en `draft`.
