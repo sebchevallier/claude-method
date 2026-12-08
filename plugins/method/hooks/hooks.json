@@ -1,5 +1,5 @@
 {
-  "description": "Les voies et le ménage git au démarrage, la garde (envoi et enregistrement), la mise en forme de chaque fichier modifié, et la branche en cours à la fin de chaque réponse.",
+  "description": "Les voies et le ménage git au démarrage, la garde (envoi et enregistrement), la mise en forme et le contrôle de chaque fichier modifié, et la branche en cours à la fin de chaque réponse.",
   "hooks": {
     "SessionStart": [
       {

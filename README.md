@@ -15,7 +15,7 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
 | Hook de ménage (`clean.mjs`) | Au début de chaque session : les branches fusionnées (supprimées sur le serveur, sans rien de plus en local) et leur worktree propre partent, la session assise sur l'une d'elles repart de la branche par défaut, mise à jour sans fusion. Rien qui ne soit sur le serveur ne se perd. Cocher « Automatically delete head branches » sur le dépôt GitHub |
 | Hook de garde (`guard.mjs`) | L'envoi : refuse `git push` sur `main`, en force, `gh workflow run` / `gh run rerun`, et tout `git push` si le dépôt déclare sa livraison. L'enregistrement (`git commit`) : refuse du code hors d'une branche `claude/<issue>-<sujet>`, hors de `prototype.paths` pendant un prototype, avant le « oui » (spec en `draft`), et plus de 200 lignes sans dossier de changement |
 | Hook d'état (`status.mjs`) | À la fin de chaque réponse, une ligne : la branche, ce qui n'est pas enregistré, ce qui n'est pas envoyé |
-| Hook de mise en forme | Met en forme chaque fichier modifié avec le formateur du dépôt (biome, sinon prettier) |
+| Hook de mise en forme (`format.mjs`) | Met en forme chaque fichier modifié avec le formateur du dépôt (biome, sinon prettier), puis joue le contrôle `check` du dépôt sur ce fichier : ce qu'il refuse revient à Claude dès l'écriture, pas à la livraison |
 
 ## Ce que le dépôt déclare
 
@@ -24,6 +24,7 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
 ```json
 {
   "deliver": "npm run deliver",
+  "check": "npm run -s comments:check -- {file}",
   "prototype": {
     "paths": ["**/*.tsx", "**/*.module.css", "packages/design-system/**", "tests/e2e/board/**"],
     "show": "npm run board -- --before --place <place>",
@@ -31,6 +32,10 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
   }
 }
 ```
+
+`check` (facultatif) : une commande jouée sur chaque fichier modifié, `{file}` remplacé par son chemin depuis la
+racine ; elle rend 0 quand le fichier tient, sinon sa sortie dit à Claude quoi corriger. Rapide (20 s au plus) :
+les règles qu'un fichier seul suffit à juger (langue des commentaires, noms), pas la suite de tests.
 
 ## Ce que la garde ne voit pas
 
