@@ -1,5 +1,5 @@
 ---
-status: validated
+status: delivered
 merge: auto
 issue: 21
 ---

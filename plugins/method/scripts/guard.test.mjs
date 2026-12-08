@@ -82,7 +82,7 @@ test('prototype sans métier : seulement les chemins d’interface que le dépô
 });
 
 test('pas de code avant le oui : une spec en draft ne laisse enregistrer que la documentation', () => {
-  assert.match(commit('claude/13-cave', ['apps/x/Cave.tsx']), /validated \?/);
+  assert.match(commit('claude/13-cave', ['apps/x/Cave.tsx']), /je la fige et j'enchaîne le code/);
   assert.equal(commit('claude/13-cave', ['docs/changes/2026-12-07-cave/spec.md']), '');
 });
 
