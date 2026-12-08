@@ -1,6 +1,6 @@
-// Hook Stop du plugin method (hooks/hooks.json) : à la fin de chaque réponse, une ligne pour la personne
-// (systemMessage) : la branche où l'on travaille, ce qui n'est pas enregistré, ce qui n'est pas poussé.
-// Qu'on sache toujours sur quoi une session travaille, sur le web aussi. Git seul ; n'échoue jamais.
+// Stop hook of the method plugin (hooks/hooks.json): at the end of each answer, one line for the person
+// (systemMessage): the branch being worked on, what is not committed, what is not pushed.
+// So one always knows what a session works on, on the web too. Git only; never fails.
 import { spawnSync } from 'node:child_process';
 
 const dir = process.env.CLAUDE_PROJECT_DIR || process.cwd();

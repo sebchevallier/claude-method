@@ -10,7 +10,7 @@ test('gone : une branche supprimée sur le serveur et sans rien de plus en local
   const before = { main: 'm', 'claude/1-a': 'a', 'claude/2-b': 'b', 'claude/3-c': 'c' };
   const after = { main: 'm2', 'claude/3-c': 'c' };
   const local = { main: 'm', 'claude/1-a': 'a', 'claude/2-b': 'b2', 'claude/4-d': 'd' };
-  // claude/2-b a un commit que le serveur n'a jamais eu : gardée.
+  // claude/2-b has a commit the server never had: kept.
   const isAncestor = (sha, of) => sha === of;
   assert.deepEqual(gone({ before, after, local, isAncestor }), ['claude/1-a']);
 });
@@ -49,7 +49,7 @@ function repos() {
   commit('local');
   git(work, 'switch', '-q', 'claude/4-courante');
   git(work, 'worktree', 'add', '-q', join(root, 'arbre'), 'claude/3-arbre');
-  // GitHub, à la fusion : main avance, les branches fusionnées sont supprimées.
+  // GitHub, on merge: main moves on, merged branches are deleted.
   const other = join(root, 'other');
   git(root, 'clone', '-q', origin, other);
   for (const [k, v] of [['user.name', 't'], ['user.email', 't@t'], ['commit.gpgsign', 'false']]) git(other, 'config', k, v);

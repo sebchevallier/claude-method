@@ -1,6 +1,6 @@
-// Hook PostToolUse (Edit|Write) du plugin method : met en forme le fichier qu'on vient de modifier, avec le
-// formateur du dépôt (biome, sinon prettier, installés dans son node_modules). Sans formateur, ou pour un
-// fichier qu'il ne prend pas, rien ne se passe ; le hook n'échoue jamais.
+// PostToolUse hook (Edit|Write) of the method plugin: formats the file just changed with the repository's
+// formatter (biome, else prettier, installed in its node_modules). Without a formatter, or for a file it does not
+// take, nothing happens; the hook never fails.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';

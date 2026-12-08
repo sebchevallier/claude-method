@@ -1,6 +1,6 @@
-// Hook SessionStart du plugin method (hooks/hooks.json) : au début de chaque session, la session reçoit les
-// trois voies et la règle « charger la compétence de la voie avant d'agir ». Une compétence ne se lit que si
-// on y pense ; ce rappel ne dépend pas d'y penser. N'échoue jamais.
+// SessionStart hook of the method plugin (hooks/hooks.json): at the start of each session, the session gets the
+// three lanes and the rule « load the lane's skill before acting ». A skill is only read if one thinks of it;
+// this reminder does not depend on thinking of it. Never fails.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
