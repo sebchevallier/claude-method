@@ -45,14 +45,23 @@ Dans `.claude/method.json` :
    ligne, avec la recommandation.
 5. **S'arrêter.** Le propriétaire tranche écran par écran ; on reprend, on remontre. Rien d'autre ne se fait :
    ni métier, ni livraison, ni spec validée.
-6. **Le « oui »** au prototype se demande en clair : « Je passe le prototype en spec ? ». Alors le dossier passe en
-   `draft` (compétence `change`) : la spec cite le prototype, met un critère par point visible, et le reste suit
-   la voie `change` (spec validée, puis le métier, ses tests, la livraison, le vérificateur),
-   dans une nouvelle session : après le « oui », `/clear`, et la suite part du dossier du changement.
+6. **Le « oui »** au prototype se demande en clair, et la question dit la sortie :
+   - **Une retouche** (rien hors de `paths`, pas de métier à coder, pas de choix durable) :
+     « Je livre la retouche en fix ? ». Alors la **voie `fix`** (compétence `fix`), dans la même session : le dossier du
+     prototype s'efface (l'issue et la pull request gardent l'avant / après), un test par point qui se mesure
+     (rien de coupé, rien qui dépasse, un élément présent ou absent), la livraison, l'étiquette `fix`. Ni spec ni
+     vérificateur : l'avant / après accepté vaut pour ce qui ne se juge qu'à l'œil. La garde applique alors la
+     limite des 200 lignes ; au-delà, c'est un changement.
+   - **Un changement** (du métier, un contrat, un choix durable suit) : « Je passe le prototype en spec ? ».
+     Alors le dossier passe en `draft` (compétence `change`) : la spec cite le prototype, met un critère par
+     point visible, et le reste suit la voie `change` (spec validée, puis le métier, ses tests, la livraison, le
+     vérificateur), dans une nouvelle session : après le « oui », `/clear`, et la suite part du dossier du
+     changement.
 
 ## Ce qui ne se fait pas
 
 - Une maquette dessinée à côté (fichier HTML, image, artefact) : elle s'écarte de l'application.
 - Du métier « pour voir » : s'il faut un comportement pour juger un écran, il se simule dans les données de
   démonstration ou les faux services.
+- Une spec pour une retouche : le circuit complet coûte un ordre de grandeur de plus sans rien prouver de plus.
 - Prendre l'enthousiasme pour un oui : « on y va », « on fait la cible » ne valident pas un prototype.

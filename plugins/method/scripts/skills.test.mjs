@@ -26,6 +26,13 @@ test('la voie prototype : frontend-design, le métier simulé, show et live, les
     assert.ok(s.includes(part), part);
 });
 
+test('une retouche validée au board se livre en fix, sans spec ni vérificateur ; un changement passe en spec', () => {
+  const p = skill('prototype');
+  for (const part of ['Je livre la retouche en fix ?', 'Je passe le prototype en spec ?', 'voie `fix`', 's\'efface', '200 lignes'])
+    assert.ok(p.includes(part), part);
+  assert.ok(skill('fix').includes('retouche d\'interface'));
+});
+
 test('le oui se demande : la voie change exige la question en clair, une phrase d’élan ne vaut pas validation', () => {
   const s = skill('change');
   assert.ok(s.includes('Je passe la spec en validated ?'));
