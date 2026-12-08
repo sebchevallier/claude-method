@@ -1,8 +1,8 @@
-// Les specs d'un dépôt (docs/changes/<AAAA-MM-JJ>-<sujet>/spec.md, compétence « change ») :
-//   node prove.mjs --check        chaque spec bien formée (statut, issue, une preuve sous chaque critère)
-//   node prove.mjs <dossier>      joue chaque preuve d'une spec, un tableau de ce qui tient
-// Travaille sur le dépôt ouvert (CLAUDE_PROJECT_DIR, sinon le dossier courant). Une preuve se lance depuis sa
-// racine ; prove ne déploie jamais rien.
+// A repository's specs (docs/changes/<YYYY-MM-DD>-<topic>/spec.md, skill « change »):
+//   node prove.mjs --check        every spec well formed (status, issue, a proof under each criterion)
+//   node prove.mjs <folder>       runs each proof of a spec, a table of what holds
+// Works on the open repository (CLAUDE_PROJECT_DIR, else the current folder). A proof runs from its root;
+// prove never deploys anything.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';

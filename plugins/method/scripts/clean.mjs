@@ -1,8 +1,8 @@
-// Hook SessionStart du plugin method (hooks/hooks.json) : le ménage git, sans personne. Au début de chaque
-// session : les branches fusionnées partent (supprimées sur le serveur depuis la dernière fois, et sans rien de
-// plus en local), avec leur worktree s'il est propre ; une session assise sur l'une d'elles repart de la branche
-// par défaut ; celle-ci se remet à jour quand elle le peut sans fusion. Rien qui ne soit déjà sur le serveur
-// ne se perd : une branche jamais envoyée, ou avec un commit de plus, reste. Git seul ; n'échoue jamais.
+// SessionStart hook of the method plugin (hooks/hooks.json): git housekeeping, with no one around. At the start of
+// each session: merged branches go (deleted on the server since last time, and with nothing more locally), with
+// their worktree if it is clean; a session sitting on one of them goes back to the default branch, which updates
+// itself when it can without a merge. Nothing that is not already on the server is lost: a branch never pushed,
+// or with one more commit, stays. Git only; never fails.
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 

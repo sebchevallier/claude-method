@@ -60,8 +60,10 @@ Une tâche = une branche **`claude/<numéro de l'issue>-<sujet>`** (jamais un no
 
 ## Le parcours
 
-**Une session par tâche.** Le prototype a sa session ; après son « oui », `/clear`, et la spec et le code se
-font dans une nouvelle session qui part du dossier du changement (tout y est). Après la fusion, `/clear` avant
+**Une session par tâche.** Le prototype a sa session ; après son « oui », la spec en `draft` s'écrit, puis le
+prototype et la spec sont enregistrés et envoyés par la livraison (en brouillon) ; alors seulement `/clear`, et la
+validation et le code se font dans une nouvelle session qui part du dossier du changement (tout y est, sur la
+branche distante). Après la fusion, `/clear` avant
 la tâche suivante : un contexte qui enchaîne les sujets se relit en entier à chaque appel.
 
 1. L'issue, puis la spec et le plan en `draft`. **On ne code pas** avant `validated` : la garde du plugin refuse un

@@ -1,12 +1,12 @@
-// Hook PreToolUse (Bash) du plugin method (hooks/hooks.json) : refuse ce que la méthode interdit.
-// - L'envoi : pousser sur main, pousser en force, relancer soi-même une publication ; et, quand le dépôt déclare
-//   sa livraison dans `.claude/method.json` (`{ "deliver": "npm run deliver" }`), tout `git push` direct.
-// - L'enregistrement (`git commit`) : du code sur une branche qui n'est pas `claude/<issue>-<sujet>` ; du code
-//   hors des chemins d'interface pendant un prototype ; du code avant le « oui » (spec en `draft`) ; plus de
-//   200 lignes sans dossier de changement (la voie fix).
-// Les réglages et les specs se lisent dans le dépôt de la commande (son dossier, `cd`, ou `git -C`), envoi compris ;
-// un texte (guillemets, heredoc) n'est pas une commande. Reçoit le JSON
-// de l'outil sur l'entrée ; sort 2 avec la raison pour refuser, 0 sinon.
+// PreToolUse hook (Bash) of the method plugin (hooks/hooks.json): refuses what the method forbids.
+// - Pushing: to main, by force, re-running a publication oneself; and, when the repository declares its delivery
+//   in `.claude/method.json` (`{ "deliver": "npm run deliver" }`), any direct `git push`.
+// - Recording (`git commit`): code on a branch that is not `claude/<issue>-<topic>`; code outside the interface
+//   paths during a prototype; code before the « oui » (spec in `draft`); more than 200 lines without a change
+//   folder (the fix lane).
+// Settings and specs are read in the command's repository (its folder, `cd`, or `git -C`), pushes included;
+// a text (quotes, heredoc) is not a command. Receives the tool's JSON
+// on stdin; exits 2 with the reason to refuse, 0 otherwise.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';

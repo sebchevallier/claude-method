@@ -1,6 +1,6 @@
-// Hook SessionStart du plugin method (hooks/hooks.json) : au début de chaque session, la session reçoit les
-// trois voies et la règle « charger la compétence de la voie avant d'agir ». Une compétence ne se lit que si
-// on y pense ; ce rappel ne dépend pas d'y penser. N'échoue jamais.
+// SessionStart hook of the method plugin (hooks/hooks.json): at the start of each session, the session gets the
+// three lanes and the rule « load the lane's skill before acting ». A skill is only read if one thinks of it;
+// this reminder does not depend on thinking of it. Never fails.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -15,7 +15,7 @@ export function routingText(settings = {}) {
     "- change (compétence `method:change`) : un choix, un contrat, un schéma, plusieurs familles. Issue, spec et plan en draft ; pas de code avant `validated`.",
     '- fix (compétence `method:fix`) : moins de 200 lignes, sans choix nouveau. Issue, test rouge d’abord, correction.',
     `Une tâche qui enregistre du code = une issue et sa branche \`claude/<issue>-<sujet>\` ; une session peut traiter plusieurs demandes, et une question ou une remarque n'ouvre pas d'issue. Une phrase d'élan (« on y va ») n'est pas un « oui » : demander « Je passe la spec en validated ? ».${deliver} La garde du plugin refuse un commit qui sort de la voie.`,
-    "Une session par tâche : après le « oui » d'un prototype qui passe en spec, ou une fusion, proposer `/clear` ; la suite repart du dossier du changement. Le vérificateur une seule fois, sur une branche sûre, avec le tableau de `prove`.",
+    "Une session par tâche : après le « oui » d'un prototype qui passe en spec, une fois le prototype et la spec en draft enregistrés et envoyés (la livraison, en brouillon ; branche et pull request dites), ou après une fusion, proposer `/clear` ; la suite repart du dossier du changement, qui doit donc être sur la branche distante. Le vérificateur une seule fois, sur une branche sûre, avec le tableau de `prove`.",
     "Autonomie : le propriétaire n'est pas là tout le temps. Ce qui est réversible et interne au dépôt se tranche seul et se dit après coup. Un défaut vu en passant (sur une autre branche, un autre sujet) se traite : sa propre issue, sa branche depuis `main`, la voie fix, sans attendre. Le ménage git est fait par le plugin au démarrage ; une pull request se fusionne avec `--delete-branch`. Restent au propriétaire : le « oui » d'un prototype ou d'une spec, la fusion, l'essai, la prod, une dépense.",
   ].join('\n');
 }
