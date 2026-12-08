@@ -46,3 +46,13 @@ test('statut prototype : un dossier en prototype est bien formé sans critère e
   const draft = readSpec('---\nstatus: draft\nissue: 12\n---\n\n# Sans critère\n');
   assert.match(specFindings(draft).join('\n'), /aucun critère/);
 });
+
+test('merge: auto — la spec porte la fusion donnée avec le oui ; toute autre valeur est refusée', () => {
+  const auto = readSpec(good.replace('issue: 123', 'issue: 123\nmerge: auto'));
+  assert.equal(auto.merge, 'auto');
+  assert.deepEqual(specFindings(auto), []);
+  assert.equal(readSpec(good).merge, '');
+  assert.deepEqual(specFindings(readSpec(good)), []);
+  const bad = readSpec(good.replace('issue: 123', 'issue: 123\nmerge: oui'));
+  assert.match(specFindings(bad).join('\n'), /merge « oui »/);
+});
