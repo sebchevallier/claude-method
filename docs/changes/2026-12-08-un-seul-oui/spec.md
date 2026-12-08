@@ -1,5 +1,6 @@
 ---
-status: draft
+status: validated
+merge: auto
 issue: 21
 ---
 
