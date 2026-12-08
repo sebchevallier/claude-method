@@ -12,6 +12,12 @@ test('routing : la session reçoit les trois voies, la règle de la compétence 
     assert.ok(t.includes(s), s);
 });
 
+test('routing : la session confie à Sonnet le travail borné et garde les choix', () => {
+  const t = routingText();
+  for (const s of ['Déléguer', 'model: sonnet', 'en arrière-plan', 'worktree', 'les choix, la relecture et la fusion'])
+    assert.ok(t.includes(s), s);
+});
+
 test('routing : le /clear après un prototype attend que la spec soit envoyée', () => {
   const t = routingText({ deliver: 'npm run deliver' });
   assert.ok(t.includes('la spec en draft enregistrés et envoyés'));
