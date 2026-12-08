@@ -55,8 +55,10 @@ Dans `.claude/method.json` :
    - **Un changement** (du métier, un contrat, un choix durable suit) : « Je passe le prototype en spec ? ».
      Alors le dossier passe en `draft` (compétence `change`) : la spec cite le prototype, met un critère par
      point visible, et le reste suit la voie `change` (spec validée, puis le métier, ses tests, la livraison, le
-     vérificateur), dans une nouvelle session : après le « oui », `/clear`, et la suite part du dossier du
-     changement.
+     vérificateur), dans une nouvelle session. **Avant `/clear`**, le prototype et la spec en `draft` sont
+     enregistrés et envoyés par la livraison du dépôt (en brouillon), la branche et la pull request dites : sans
+     cela, `/clear` (ou une session web reprise) les perd. Ensuite seulement `/clear`, et la suite part du
+     dossier du changement.
 
 ## Ce qui ne se fait pas
 

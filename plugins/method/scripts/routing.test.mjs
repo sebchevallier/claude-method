@@ -12,6 +12,12 @@ test('routing : la session reçoit les trois voies, la règle de la compétence 
     assert.ok(t.includes(s), s);
 });
 
+test('routing : le /clear après un prototype attend que la spec soit envoyée', () => {
+  const t = routingText({ deliver: 'npm run deliver' });
+  assert.ok(t.includes('la spec en draft enregistrés et envoyés'));
+  assert.ok(t.indexOf('envoyés') < t.indexOf('`/clear`'));
+});
+
 test('routing : avec les réglages du dépôt, les commandes du prototype et de la livraison', () => {
   const t = routingText({ deliver: 'npm run deliver', prototype: { show: 'npm run board -- --before', live: 'npm run board -- --live' } });
   assert.ok(t.includes('`npm run board -- --before`, `npm run board -- --live`'));
