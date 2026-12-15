@@ -2,13 +2,13 @@
 // - Pushing: to main, by force, re-running a publication oneself; and, when the repository declares its delivery
 //   in `.claude/method.json` (`{ "deliver": "npm run deliver" }`), any direct `git push` but the deletion of a branch other than main.
 // - Recording (`git commit`): code on a branch that is not `claude/<issue>-<topic>`; code outside the interface
-//   paths during a prototype; code before the « oui » (spec in `draft`); more than 200 lines without a change
-//   folder (the fix lane).
+//   paths during a prototype; code before the « oui » (spec in `draft`); without a change folder, a signal that a
+//   choice may hide there (a `durable` file, a large diff) and no line « Sans choix : … » saying why there is none.
 // Settings and specs are read in the command's repository (its folder, `cd`, or `git -C`), pushes included;
 // a text (quotes, heredoc) is not a command. Receives the tool's JSON
 // on stdin; exits 2 with the reason to refuse, 0 otherwise.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { readSpec } from './changes-lib.mjs';
 
@@ -60,18 +60,22 @@ const isDocOf = (extra = []) => {
   return (f) => tests.some((t) => t(f));
 };
 
-/** Lock files: written by the package manager, not counted in the fix's lines. */
+/** Lock files: written by the package manager, not counted in the size signal. */
 export const isLock = (f) =>
   /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|Cargo\.lock|poetry\.lock|Gemfile\.lock|composer\.lock|go\.sum)$/.test(f);
 
-/** Tests: not counted in the fix's lines either (a red test first must not tip a small fix into a spec). */
+/** Tests: not counted in the size signal either. */
 export const TESTS = ['**/*.test.*', '**/*.spec.*', 'tests/**', '**/__tests__/**', '**/__snapshots__/**', '**/*.snap'];
 const isTestOf = (extra = []) => {
   const tests = [...TESTS, ...extra].map(glob);
   return (f) => tests.some((t) => t(f));
 };
 
-export const FIX_LIMIT = 200;
+/** Beyond this many lines of code, a fix says why it holds no choice: a signal, not a limit. */
+export const SIZE_SIGNAL = 200;
+
+/** The line of a commit message that says why a fix holds no choice, in at least a few words. */
+export const saysNoChoice = (text) => /Sans choix\s*:\s*[^\s<…][^\n]{14,}/i.test(text ?? '');
 
 /** The change that holds for an issue: the one not delivered yet, else the latest. */
 const changeOf = (specs, issue) => {
@@ -83,20 +87,30 @@ const changeOf = (specs, issue) => {
  * Why a commit is refused, or '' when it may be recorded.
  * `files`: what the commit records; `specs`: the repository's changes ({ status, issue, dir }); `lines`: the
  * code (neither documentation, tests nor lock files) the branch changes against main once this commit is in;
- * `prototype`: the repository's interface paths; `docs`: what the repository adds to the documentation.
+ * `prototype`: the repository's interface paths; `docs`: what the repository adds to the documentation;
+ * `durable`: the files that are costly to undo (stored schemas, access rules, contracts); `said`: the branch's
+ * commit messages and the command, where a fix says it holds no choice.
  */
-export function commitRefusal({ branch, files, specs, lines, prototype = {}, docs = [] }) {
+export function commitRefusal({ branch, files, specs, lines, prototype = {}, docs = [], durable = [], said = '' }) {
   const isDoc = isDocOf(docs);
   const code = files.filter((f) => !isDoc(f));
   if (!code.length) return '';
   const issue = /^claude\/(\d+)-[a-z0-9][a-z0-9-]*$/.exec(branch)?.[1];
-  if (!issue)
-    return `Du code s'enregistre sur la branche de son issue, \`claude/<issue>-<sujet>\` (ici : \`${branch || 'détachée'}\`) : une issue, puis \`git branch -m claude/<issue>-<sujet>\`.`;
-  const spec = changeOf(specs, issue);
-  if (!spec)
-    return lines > FIX_LIMIT
-      ? `La voie fix tient sous ${FIX_LIMIT} lignes de code (ici ${lines}) : passer par un prototype ou une spec (docs/changes/), validés par le propriétaire.`
+  if (!issue && !/^claude\/fix-[a-z0-9][a-z0-9-]*$/.test(branch))
+    return `Du code s'enregistre sur \`claude/<issue>-<sujet>\`, ou \`claude/fix-<sujet>\` pour un fix sans issue (ici : \`${branch || 'détachée'}\`) : \`git branch -m\`.`;
+  const spec = issue && changeOf(specs, issue);
+  if (!spec) {
+    const isDurable = durable.map(glob);
+    const isTest = isTestOf();
+    const touched = code.filter((f) => !isTest(f) && isDurable.some((d) => d(f)));
+    const signals = [
+      ...(touched.length ? [`fichiers durables (${touched.join(', ')})`] : []),
+      ...(lines > SIZE_SIGNAL ? [`${lines} lignes de code`] : []),
+    ];
+    return signals.length && !saysNoChoice(said)
+      ? `Signal d'un choix possible : ${signals.join(' ; ')}. S'il reste un choix, passer par un prototype ou une spec (docs/changes/). Sinon, le dire dans le message du commit (-m) : « Sans choix : <pourquoi> ».`
       : '';
+  }
   if (spec.status === 'prototype') {
     const allowed = (prototype.paths ?? []).map(glob);
     const outside = code.filter((f) => !allowed.some((ok) => ok(f)));
@@ -243,9 +257,12 @@ function commitArgs(args) {
   return out;
 }
 
-/** Under a path given to git (a file, a folder, `.`): relative to the repository's root. */
+/**
+ * Under a path given to git (a file, a folder, `.`): relative to the repository's root. The folder is taken
+ * without its symbolic links, as git gives the root (macOS: `/var` is `/private/var`).
+ */
 const under = (root, cwd, path) => {
-  const r = relative(root, resolve(cwd, path)).split(sep).join('/');
+  const r = relative(root, resolve(existsSync(cwd) ? realpathSync(cwd) : cwd, path)).split(sep).join('/');
   return (f) => r === '' || f === r || f.startsWith(`${r}/`);
 };
 
@@ -336,6 +353,7 @@ export function commitsOf(command, cwd) {
       branch: git(root, 'rev-parse', '--abbrev-ref', 'HEAD') ?? '',
       files: recorded,
       lines: committed + pending,
+      said: base ? (git(root, 'log', '--format=%B', `${base}..HEAD`) ?? '') : '',
     });
   }
   return out;
@@ -381,8 +399,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const cwd = input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   let why = sendRefusal(command, cwd);
   for (const commit of why ? [] : commitsOf(command, cwd)) {
-    const { prototype, docs } = settingsOf(commit.root);
-    why = commitRefusal({ ...commit, specs: specsOf(commit.root), prototype, docs });
+    const { prototype, docs, durable } = settingsOf(commit.root);
+    const said = `${commit.said}\n${command}`;
+    why = commitRefusal({ ...commit, said, specs: specsOf(commit.root), prototype, docs, durable });
     if (why) break;
   }
   if (why) {

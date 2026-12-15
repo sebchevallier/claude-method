@@ -6,37 +6,28 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { routingText } from './routing.mjs';
 
-test('routing : la session reçoit les trois voies, la règle de la compétence et celle du oui', () => {
+test('routing : la voie se choisit selon le choix qui reste, jamais selon la taille', () => {
   const t = routingText();
-  for (const s of ['charger sa compétence', 'Avant toute modification', 'method:prototype', 'method:change', 'method:fix', 'claude/<issue>-<sujet>', 'plusieurs demandes', 'Un défaut vu en passant', 'Le ménage git', '--delete-branch', 'Une session par tâche', '/clear', 'une retouche (l\'interface seulement) se livre par la voie fix'])
+  for (const s of ['reste-t-il un choix', 'method:fix', 'method:prototype', 'method:change', 'Quelle que soit la taille', 'la plus légère', 'claude/<issue>-<sujet>', 'claude/fix-<sujet>'])
+    assert.ok(t.includes(s), s);
+  assert.doesNotMatch(t, /\d+ lignes/);
+});
+
+test('routing : un ajustement d’interface est toujours un fix, montré par une capture', () => {
+  const t = routingText();
+  for (const s of ["un ajustement d'interface", 'toujours `method:fix`, même décrit vaguement', 'une capture', 'livrer une fois'])
     assert.ok(t.includes(s), s);
 });
 
-test('routing : la session confie à Sonnet le travail borné et garde les choix', () => {
-  const t = routingText();
-  for (const s of ['Déléguer', 'model: sonnet', 'en arrière-plan', 'worktree', 'les choix, la relecture et la fusion'])
+test('routing : sobre — la session travaille elle-même, reste dans la demande, et le rappel reste court', () => {
+  const t = routingText({ deliver: 'npm run deliver', prototype: { show: 'npm run board', live: 'npm run live' } });
+  for (const s of ['la session fait le travail elle-même', 'jamais pour un correctif', 'se note en une ligne', '`/clear`'])
     assert.ok(t.includes(s), s);
+  assert.ok(t.length < 2900, `${t.length} caractères`);
 });
 
-test('routing : un seul oui par changement, le code à un agent au contexte neuf, /clear après une fusion seulement', () => {
-  const t = routingText({ deliver: 'npm run deliver' });
-  for (const s of ['Un seul « oui » par changement', 'Les écrans sont bons : je fige la spec et j\'enchaîne le code (et je fusionne si tout est vert) ?', '`merge: auto`', 'sans nouvelle question', 'agent au contexte neuf', 'même dossier', 'sans worktree', 'sans écrire'])
-    assert.ok(t.includes(s), s);
-  assert.ok(t.includes('(« on y va ») n\'est pas un « oui » : la question se pose'));
-  assert.ok(!t.includes('Je passe la spec en validated ?'));
-  assert.ok(!t.includes('Je passe le prototype en spec ?'));
-  assert.ok(!t.includes('la spec en draft enregistrés et envoyés'));
-  const clear = t.slice(t.indexOf('`/clear`') - 80, t.indexOf('`/clear`') + 40);
-  assert.match(clear, /après une fusion/);
-  assert.equal(t.split('`/clear`').length, 2);
-});
-
-test('routing : la fusion seule — ce qui reste au propriétaire est le oui, l\'essai, la prod et une dépense', () => {
-  const t = routingText();
-  assert.ok(t.includes('Restent au propriétaire : le « oui », l\'essai, la prod, une dépense'));
-  assert.ok(!/Restent au propriétaire[^.]*fusion/.test(t));
-  for (const s of ['un fix se fusionne seul', 'une fois vert', 'à sa demande', 'sur son mandat'])
-    assert.ok(t.includes(s), s);
+test('routing : ce qui reste au propriétaire', () => {
+  assert.ok(routingText().includes("Restent au propriétaire : le « oui », l'essai, la prod, une dépense, la fusion d'un changement"));
 });
 
 test('routing : avec les réglages du dépôt, les commandes du prototype et de la livraison', () => {

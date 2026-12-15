@@ -86,9 +86,44 @@ test('pas de code avant le oui : une spec en draft ne laisse enregistrer que la 
   assert.equal(commit('claude/13-cave', ['docs/changes/2026-12-07-cave/spec.md']), '');
 });
 
-test('la voie fix tient sous 200 lignes sans dossier de changement', () => {
+test('la taille est un signal, pas une limite : au-delà de 200 lignes, le commit dit pourquoi il est sans choix', () => {
   assert.equal(commit('claude/99-correctif', ['apps/x/a.ts'], 200), '');
-  assert.match(commit('claude/99-correctif', ['apps/x/a.ts'], 201), /voie fix tient sous 200 lignes/);
+  assert.match(commit('claude/99-correctif', ['apps/x/a.ts'], 900), /Signal d'un choix possible : 900 lignes de code/);
+  const say = (said) => commitRefusal({ branch: 'claude/99-correctif', files: ['apps/x/a.ts'], specs, lines: 900, said });
+  assert.equal(say('Renommer\n\nSans choix : renommage mécanique, aucun comportement ne change'), '');
+  for (const empty of ['', 'Sans choix :', 'Sans choix : oui', 'Sans choix : <pourquoi>']) assert.notEqual(say(empty), '', empty);
+});
+
+test('un fichier durable est un signal, même pour une ligne ; son test ne l’est pas, une spec validée le couvre', () => {
+  const on = (branch, files, said = '') =>
+    commitRefusal({ branch, files, specs, lines: 1, said, durable: ['firestore.rules', 'src/stored*'] });
+  assert.match(on('claude/99-acces', ['firestore.rules']), /fichiers durables \(firestore\.rules\)/);
+  assert.equal(on('claude/99-acces', ['firestore.rules'], 'Sans choix : faute de frappe dans un commentaire'), '');
+  assert.equal(on('claude/99-acces', ['src/stored.test.ts', 'src/a.ts']), '');
+  assert.equal(on('claude/14-table', ['firestore.rules']), '');
+});
+
+test('un fix sans issue a sa branche claude/fix-<sujet>', () => {
+  assert.equal(commit('claude/fix-marge-accueil', ['apps/x/Hub.module.css']), '');
+  assert.match(commit('claude/fix-', ['apps/x/Hub.tsx']), /claude\/fix-<sujet>/);
+});
+
+test('« Sans choix » vaut pour la branche : dit dans un commit, il ne se redemande pas', () => {
+  const root = mkdtempSync(join(tmpdir(), 'method-'));
+  const g = (...args) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...args], { cwd: root, stdio: 'pipe' });
+  g('init', '-q', '-b', 'main');
+  g('commit', '-q', '--allow-empty', '-m', 'init');
+  g('checkout', '-q', '-b', 'claude/fix-renommage');
+  mkdirSync(join(root, '.claude'));
+  writeFileSync(join(root, '.claude/method.json'), JSON.stringify({ durable: ['db.rules'] }));
+  writeFileSync(join(root, 'db.rules'), 'a');
+  assert.equal(hook(root, 'git add -A && git commit -m x').status, 2);
+  const said = 'Sans choix : renommage mécanique partout';
+  assert.equal(hook(root, `git add -A && git commit -m x -m "${said}"`).status, 0);
+  g('add', '-A');
+  g('commit', '-q', '-m', 'x', '-m', said);
+  writeFileSync(join(root, 'db.rules'), 'b');
+  assert.equal(hook(root, 'git commit -am y').status, 0);
 });
 
 test('glob : ** à toute profondeur, * dans un dossier', () => {
@@ -212,7 +247,7 @@ test('la voie fix compte le code : ni fichiers de verrouillage ni documentation 
   writeFileSync(join(root, 'big.ts'), many(250));
   const r = hook(root, 'git add -A && git commit -m x');
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /200 lignes de code \(ici 260\)/);
+  assert.match(r.stderr, /Signal.*260 lignes de code/);
 });
 
 test('une issue à plusieurs dossiers : celui qui n’est pas livré compte', () => {
@@ -299,5 +334,5 @@ test('les tests ne comptent pas dans les 200 lignes : 150 de code et 300 de test
   writeFileSync(join(root, 'more.ts'), many(100));
   const r = hook(root, 'git add -A && git commit -m x');
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /200 lignes de code \(ici 250\)/);
+  assert.match(r.stderr, /Signal.*250 lignes de code/);
 });
