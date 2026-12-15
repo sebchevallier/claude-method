@@ -1,13 +1,14 @@
 ---
 name: change
-description: La méthode d'un changement qui demande un choix, touche un contrat, un schéma ou plusieurs familles : spec à critères AC prouvés par une commande, plan en tranches, prove, vérificateur. À lire avant d'écrire une spec, de coder un changement non trivial ou de déclarer qu'il est fini.
+description: La méthode d'un changement qui porte un choix durable (données enregistrées, contrat, droits d'accès, dépense, comportement à trancher) : spec à critères AC prouvés par une commande, plan en tranches, prove, vérificateur. À lire avant d'écrire une spec, de coder un tel changement ou de déclarer qu'il est fini.
 ---
 
 # Un changement, de l'issue à la fusion
 
-Un changement qui demande un choix, touche un contrat, un schéma ou plusieurs familles a son dossier
-`docs/changes/<AAAA-MM-JJ>-<sujet>/`, avec `spec.md` et `plan.md`. Un petit correctif sans choix nouveau suit la
-voie **fix** (compétence `fix`). Ce qui se voit et n'est pas encore décidé passe d'abord par la voie **prototype**
+Un changement qui porte un **choix durable** (coûteux à défaire, ou que le propriétaire voudrait trancher) a son
+dossier `docs/changes/<AAAA-MM-JJ>-<sujet>/`, avec `spec.md`, et `plan.md` s'il faut plusieurs tranches. Sans choix, même
+grand ou dans plusieurs familles, il suit la voie **fix** (compétence `fix`). La spec est à la mesure du choix : deux
+critères et dix lignes suffisent souvent. Ce qui se voit et n'est pas encore décidé passe d'abord par la voie **prototype**
 (compétence `prototype`).
 
 Après un prototype validé (son oui unique, voir « Le parcours »), la spec reprend son dossier : elle le cite
@@ -80,9 +81,9 @@ Sans prototype, la spec en `draft` est montrée : « La spec est bonne : je la f
    chose n'est pas un « oui ». Après le oui, la spec s'écrit (un critère par point visible) et passe `validated`
    **sans nouvelle question** si elle n'ouvre aucune décision nouvelle ; une décision nouvelle repose la
    question.
-2. Le code part à un **agent au contexte neuf** (outil Agent, `model: sonnet`), dans le même dossier, sans worktree : un
-   worktree réinstallerait les dépendances, et la session qui garde les captures du prototype relirait tout à
-   chaque appel. La session l'attend sans écrire, avec un brief complet : issue, branche, dossier de la spec, ce
+2. La session code elle-même quand son contexte est léger. S'il est chargé (captures d'un prototype, longue
+   discussion) et que le code prend plusieurs tranches, il part à un **agent au contexte neuf** (outil Agent,
+   `model: sonnet`), dans le même dossier, sans worktree, qui réinstallerait les dépendances. La session l'attend sans écrire, avec un brief complet : issue, branche, dossier de la spec, ce
    qui est exclu. Pas de `/clear` entre le oui et le code.
 3. Une tranche = un commit relisible seul, tests verts : le test du critère d'abord, puis le code. On joue les
    tests que la tranche touche ; la suite complète tourne une fois, à la livraison.

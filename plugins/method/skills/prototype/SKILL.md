@@ -1,9 +1,12 @@
 ---
 name: prototype
-description: La voie prototype, quand ce qu'on voit change ou que le choix n'est pas fait : les écrans codés dans la vraie application sur le métier simulé (données de démonstration, faux services, gestes à vide), montrés au propriétaire en conditions réelles, avant et après, avec les décisions à trancher ; rien de plus avant son oui. À lire avant de toucher à un écran, à un composant d'interface ou de proposer une interface.
+description: La voie prototype, quand il reste un choix qui se voit, un nouvel écran ou un parcours repensé : les écrans codés dans la vraie application sur le métier simulé (données de démonstration, faux services, gestes à vide), montrés au propriétaire en conditions réelles, avant et après, avec les décisions à trancher ; rien de plus avant son oui. À lire avant de proposer une interface ; jamais pour un ajustement d'un écran existant, qui est un fix.
 ---
 
 # Un prototype, de l'issue au « oui »
+
+Seulement pour un **nouvel écran ou un parcours repensé**. Un ajustement d'un écran existant, même décrit vaguement,
+est un fix : on le fait, on montre une capture, on ajuste.
 
 On ne juge pas un écran sur une maquette dessinée : elle déçoit une fois codée. On le juge sur l'application
 elle-même, ses vrais composants, à la taille d'un téléphone. Le prototype code donc **l'interface seulement**,
@@ -50,8 +53,7 @@ Dans `.claude/method.json` :
      « Je livre la retouche en fix ? ». Alors la **voie `fix`** (compétence `fix`), dans la même session : le dossier du
      prototype s'efface (l'issue et la pull request gardent l'avant / après), un test par point qui se mesure
      (rien de coupé, rien qui dépasse, un élément présent ou absent), la livraison, l'étiquette `fix`. Ni spec ni
-     vérificateur : l'avant / après accepté vaut pour ce qui ne se juge qu'à l'œil. La garde applique alors la
-     limite des 200 lignes ; au-delà, c'est un changement.
+     vérificateur : l'avant / après accepté vaut pour ce qui ne se juge qu'à l'œil. Le nombre de lignes ne change pas la voie.
    - **Un changement** (du métier, un contrat, un choix durable suit) : **une seule question**, qui peut aussi
      donner la fusion :
      « Les écrans sont bons : je fige la spec et j'enchaîne le code (et je fusionne si tout est vert) ? ».
@@ -59,7 +61,7 @@ Dans `.claude/method.json` :
      cite le prototype, met un critère par point visible, puis passe `validated` **sans nouvelle question** si
      elle n'ouvre aucune décision nouvelle (sinon la question se repose). Si le propriétaire a donné la
      fusion, la spec porte `merge: auto`. Le code part ensuite à un agent au contexte neuf, dans le même
-     dossier, sans worktree (compétence `change`). Pas de livraison du brouillon ni de `/clear` entre le oui et
+     dossier, sans worktree, si la session est chargée de captures (compétence `change`). Pas de livraison du brouillon ni de `/clear` entre le oui et
      le code.
 
 ## Ce qui ne se fait pas

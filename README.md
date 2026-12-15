@@ -3,17 +3,20 @@
 Un plugin Claude Code (et sa place de marché) qui porte une façon de construire : ce qu'on promet se prouve
 par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne déploie de lui-même.
 
+**La voie dépend du choix qui reste, pas de la taille** : aucun, `fix` ; un nouvel écran ou un parcours repensé,
+`prototype` ; un choix durable, `change`.
+
 | Partie | Ce qu'elle fait |
 | --- | --- |
 | Compétence `prototype` | Ce qui se voit et n'est pas décidé : les écrans dans la vraie application, métier simulé, montrés avant / après et à toucher ; s'arrête à un seul « oui » : une retouche se livre en fix, un changement passe en spec validée sans autre question, et le code part à un agent au contexte neuf |
 | Compétence `change` | Spec à critères `AC-n` prouvés par une commande, plan en tranches, statuts `prototype` → `draft` → `validated` → `delivered` ; un seul « oui » par changement, qui peut donner la fusion (`merge: auto`), demandé en clair ; prove, vérificateur, puis une seule livraison |
-| Compétence `fix` | Le petit correctif, ou la retouche d'interface validée au board : issue, test rouge d'abord, correction, contrôles, étiquette `fix` |
+| Compétence `fix` | Tout ce qui ne laisse aucun choix, quelle que soit la taille, et tout ajustement d'un écran existant : une preuve à la mesure du risque, une seule livraison, étiquette `fix` |
 | Compétence `rules` | Le savoir en règles `docs/rules/*.yaml`, chacune avec un contrôle qui la fait tenir |
 | Agent `verifier` | Relit une branche contre sa spec et les règles, sans le raisonnement de qui a codé ; sur un modèle léger, une seule fois, sans rejouer les preuves ; `verdict: ok` ou `refus` |
 | `scripts/prove.mjs` | `<dossier>` : joue les preuves d'une spec ; `--check` : refuse une spec mal formée |
-| Hook de démarrage (`routing.mjs`) | Au début de chaque session : les trois voies, charger la compétence avant d'agir, le « oui » unique qui se demande, `/clear` après une fusion seulement, le travail borné confié à un agent Sonnet |
+| Hook de démarrage (`routing.mjs`) | Au début de chaque session, en quelques lignes : la voie selon le choix qui reste (aucun, visible, durable), la session qui travaille elle-même, rester dans la demande |
 | Hook de ménage (`clean.mjs`) | Au début de chaque session : les branches fusionnées (supprimées sur le serveur, sans rien de plus en local) et leur worktree propre partent, la session assise sur l'une d'elles repart de la branche par défaut, mise à jour sans fusion. Rien qui ne soit sur le serveur ne se perd. Cocher « Automatically delete head branches » sur le dépôt GitHub |
-| Hook de garde (`guard.mjs`) | L'envoi : refuse `git push` sur `main`, en force, `gh workflow run` / `gh run rerun`, et tout `git push` si le dépôt déclare sa livraison, sauf la suppression d'une branche autre que `main` (`--delete`, `:branche`). L'enregistrement (`git commit`) : refuse du code hors d'une branche `claude/<issue>-<sujet>`, hors de `prototype.paths` pendant un prototype, avant le « oui » (spec en `draft`), et plus de 200 lignes de code (tests, documentation et fichiers de verrouillage exclus) sans dossier de changement |
+| Hook de garde (`guard.mjs`) | L'envoi : refuse `git push` sur `main`, en force, `gh workflow run` / `gh run rerun`, et tout `git push` si le dépôt déclare sa livraison, sauf la suppression d'une branche autre que `main` (`--delete`, `:branche`). L'enregistrement (`git commit`) : refuse du code hors d'une branche `claude/<issue>-<sujet>` ou `claude/fix-<sujet>`, hors de `prototype.paths` pendant un prototype, avant le « oui » (spec en `draft`), et, sans dossier de changement, un fichier `durable` ou plus de 200 lignes de code (tests, documentation et fichiers de verrouillage exclus) tant que le message ne dit pas « Sans choix : pourquoi » |
 | Hook d'état (`status.mjs`) | À la fin de chaque réponse, une ligne : la branche, ce qui n'est pas enregistré, ce qui n'est pas envoyé |
 | Hook de mise en forme | Met en forme chaque fichier modifié avec le formateur du dépôt (biome, sinon prettier) |
 
@@ -24,6 +27,7 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
 ```json
 {
   "deliver": "npm run deliver",
+  "durable": ["firestore.rules", "src/model/stored.ts"],
   "prototype": {
     "paths": ["**/*.tsx", "**/*.module.css", "packages/design-system/**", "tests/e2e/board/**"],
     "show": "npm run board -- --before --place <place>",
@@ -31,6 +35,9 @@ par une commande, ce qu'on veut garder est contrôlé, et Claude ne pousse ni ne
   }
 }
 ```
+
+`durable` (liste de motifs, facultative) : les fichiers coûteux à défaire, schémas enregistrés, droits d'accès,
+contrats. Y toucher dans un fix demande une ligne « Sans choix : pourquoi » dans le message du commit.
 
 Les fichiers de test ne comptent pas dans les 200 lignes : `**/*.test.*`, `**/*.spec.*`, `tests/**`,
 `**/__tests__/**`, `**/__snapshots__/**`, `**/*.snap`, plus les motifs de `tests` (liste) dans
